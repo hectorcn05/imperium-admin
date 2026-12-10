@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IMPERIUM · Administración</title><meta name="robots" content="noindex,nofollow">
+<style>
+:root{--r:#C8102E;--d:#8B0000;--k:#1F1F1F;--g:#7F7F7F;--bg:#f4f4f4;--c:#fff;--y:#F2B705;--ok:#4E8F3A}
+@media(prefers-color-scheme:dark){:root{--k:#eee;--bg:#161616;--c:#232323;--g:#aaa}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--k)}
+button,select{font:inherit}header{background:var(--r);color:#fff;display:flex;align-items:center;gap:14px;padding:8px 18px;position:sticky;top:0;z-index:5}
+header img{height:42px}header h1{font-size:20px;margin:0;letter-spacing:1px}nav{display:flex;gap:4px;margin-left:auto}
+nav button{background:var(--d);color:#fff;border:0;padding:9px 18px;clip-path:polygon(0 0,88% 0,100% 50%,88% 100%,0 100%,10px 50%);cursor:pointer;font-weight:700}
+nav button.on{background:#fff;color:var(--r)}#upd{font-size:12px;opacity:.9}
+#fs{background:none;border:1px solid #fff8;color:#fff;border-radius:4px;cursor:pointer;padding:4px 8px}
+main{display:grid;grid-template-columns:230px 1fr;gap:14px;padding:14px}
+aside{background:var(--c);border-radius:8px;padding:12px;align-self:start;border-top:4px solid var(--r)}
+aside label{display:block;font-weight:700;font-size:12px;margin:10px 0 3px}aside select{width:100%;padding:5px}
+aside button{margin-top:14px;width:100%;padding:7px;background:var(--r);color:#fff;border:0;border-radius:4px;cursor:pointer}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(12,1fr)}.card{background:var(--c);border-radius:8px;padding:12px;min-width:0}
+.k{grid-column:span 2}.k.w{grid-column:span 3}.k b{display:block;font-size:24px;color:var(--r)}.k small{color:var(--g)}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+h3{margin:0 0 8px;font-size:14px}.ch{position:relative;height:290px}
+table{border-collapse:collapse;width:100%;font-size:13px}th{background:var(--r);color:#fff;text-align:left;padding:5px 8px;position:sticky;top:0}
+td{padding:4px 8px;border-bottom:1px solid #8883}td.n,th.n{text-align:right}.sc{max-height:300px;overflow:auto}
+.bar{height:14px;background:#8883;border-radius:7px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%}
+.note{background:var(--c);border-left:5px solid var(--r);padding:10px 14px;border-radius:6px;font-weight:600}
+#lock{position:fixed;inset:0;background:linear-gradient(120deg,#fff 55%,var(--r) 55%);display:flex;align-items:center;justify-content:center;z-index:9}
+#lock form{background:#fff;color:#222;padding:28px;border-radius:12px;box-shadow:0 8px 30px #0005;width:320px;text-align:center}
+#lock img{width:90px}#lock input{width:100%;padding:9px;margin:10px 0;border:1px solid #bbb;border-radius:6px}
+#lock button{width:100%;padding:10px;background:var(--r);color:#fff;border:0;border-radius:6px;font-weight:700;cursor:pointer}
+#msg{color:var(--r);min-height:18px;font-size:13px}.por{padding:60px 40px}.por h2{font-size:84px;color:var(--r);margin:0;font-family:Georgia,serif}
+.por .go{display:inline-block;margin-top:24px;background:var(--y);padding:18px 30px;font-weight:800;font-size:20px;border:0;cursor:pointer}
+@media(max-width:900px){main{grid-template-columns:1fr}.k,.k.w{grid-column:span 6}.s4,.s5,.s6,.s7,.s8{grid-column:span 12}.por h2{font-size:42px}header{flex-wrap:wrap}}
+</style></head><body>
+<div id="lock"><form id="f"><img src="logo.png" alt=""><h3 style="margin-top:10px">IMPERIUM · Administración</h3>
+<input id="pw" type="password" placeholder="Clave de acceso" autofocus><label style="font-size:12px"><input id="rec" type="checkbox" style="width:auto;margin:0 5px 0 0" checked>Recordar en este equipo</label>
+<div id="msg"></div><button>Ingresar</button></form></div>
+<header><img src="logo.png" alt=""><h1>ADMINISTRACIÓN</h1><nav id="nav"></nav><span id="upd"></span><button id="fs" title="Pantalla completa">⛶</button></header>
+<main><aside id="side"></aside><section id="pg"></section></main>
+<script src="chart.umd.js"></script>
+<script>
+const $=s=>document.querySelector(s),S=n=>'S/ '+Math.round(n).toLocaleString('es-PE'),K=n=>'S/ '+(n/1000).toFixed(2)+' K',P=n=>isFinite(n)?(n*100).toFixed(1)+'%':'–';
+const MS=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],TR=['1 - 10 D','11 - 20 D','21 - 30 D','31 - 40 D','41 - 50 D','51 +'],COL=['#C8102E','#1F1F1F','#7F7F7F','#8B0000','#F2B705','#2E75B6','#4E8F3A','#BFBFBF'];
+const sum=(a,f=x=>x.i)=>a.reduce((s,x)=>s+f(x),0),uniq=a=>[...new Set(a)].sort(),topN=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n);
+const grp=(a,k,f=x=>x.i)=>a.reduce((o,x)=>(o[k(x)]=(o[k(x)]||0)+f(x),o),{});
+let D,pagina='PORTADA',F={a:'',m:'',c:'',t:'',g:'',w:'',p:''},charts=[];
+const PAGES=['RESUMEN','VENTAS','CARTERA','RESGUARDOS','BUSCADOR'];
+const SL={RESUMEN:['a','m','c','t'],VENTAS:['a','m','c','t'],CARTERA:['a','c','g'],RESGUARDOS:['p','w'],BUSCADOR:['p','w']};
+const tramo=x=>x.e=='PENDIENTE'&&x.d>0?(x.d<=10?0:x.d<=20?1:x.d<=30?2:x.d<=40?3:x.d<=50?4:5):-1;
+const mes=f=>f?+f.slice(5,7):0,anio=f=>f?+f.slice(0,4):0;
+/* ---- datos ---- */
+async function abrir(pw){const b=new Uint8Array(await(await fetch('data.enc?'+Date.now())).arrayBuffer());
+ const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+ const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},k,b.slice(28));
+ return JSON.parse(await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+async function entrar(pw,auto){$('#msg').textContent=auto?'':'Verificando…';try{D=await abrir(pw)}catch(e){localStorage.removeItem('imp');$('#msg').textContent=auto?'':'Clave incorrecta';return}
+ if($('#rec').checked)localStorage.setItem('imp',pw);$('#lock').remove();iniciar()}
+$('#f').onsubmit=e=>{e.preventDefault();entrar($('#pw').value)};const g=localStorage.getItem('imp');if(g)entrar(g,1);
+$('#fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+function iniciar(){D.maxA=Math.max(...D.fact.map(x=>x.a));F.a=String(D.maxA);const[d,m,y]=D.rc.corte.split(/[-\/]/);D.corte=`${2000+ +y}-${m}-${d}`;
+ $('#upd').textContent='Actualizado al '+D.upd;$('#nav').innerHTML=['PORTADA',...PAGES].map(p=>`<button data-p="${p}">${p}</button>`).join('');
+ $('#nav').onclick=e=>e.target.dataset.p&&ir(e.target.dataset.p);
+ document.onkeydown=e=>{const o=['PORTADA',...PAGES],i=o.indexOf(pagina);if(e.key=='ArrowRight')ir(o[Math.min(i+1,5)]);if(e.key=='ArrowLeft')ir(o[Math.max(i-1,0)])};ir('PORTADA')}
+function ir(p){pagina=p;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p==p));panel();dibujar()}
+/* ---- filtros ---- */
+const ETQ={a:'Año',m:'Mes',c:'Cliente',t:'Tipo de servicio',g:'Antigüedad',w:'Trabajador',p:'Mes de pago'};
+function opciones(k){const f=D.fact,r=D.res;return{a:uniq(f.map(x=>x.a)).map(x=>[x,x]),m:MS.map((x,i)=>[i+1,x]),c:uniq(f.map(x=>x.c)).map(x=>[x,x]),t:uniq(f.map(x=>x.t)).map(x=>[x,x]),
+ g:TR.map((x,i)=>[i,x]),w:uniq(r.map(x=>x.w)).map(x=>[x,x]),p:uniq(r.map(x=>x.f.slice(0,7))).map(x=>[x,MS[+x.slice(5)-1]+' '+x.slice(0,4)])}[k]}
+function panel(){const s=SL[pagina]||[];$('#side').style.display=s.length?'':'none';$('main').style.gridTemplateColumns=s.length?'':'1fr';
+ $('#side').innerHTML='<b>Filtros</b>'+s.map(k=>`<label>${ETQ[k]}</label><select data-k="${k}"><option value="">Todos</option>${opciones(k).map(([v,t])=>`<option value="${v}"${String(F[k])==String(v)?' selected':''}>${t}</option>`).join('')}</select>`).join('')+'<button id="lim">Limpiar filtros</button>';
+ $('#side').onchange=e=>{F[e.target.dataset.k]=e.target.value;dibujar()};$('#lim').onclick=()=>{F={a:String(D.maxA),m:'',c:'',t:'',g:'',w:'',p:''};panel();dibujar()}}
+/* ---- medidas ---- */
+const fF=()=>D.fact.filter(x=>(!F.a||x.a==F.a)&&(!F.m||mes(x.f)==F.m)&&(!F.c||x.c==F.c)&&(!F.t||x.t==F.t)&&(F.g===''||tramo(x)==F.g));
+function M(a){const pen=a.filter(x=>x.e=='PENDIENTE');return{fact:sum(a),cob:sum(a.filter(x=>x.e=='PAGADO')),pen:sum(pen),ven:sum(pen.filter(x=>x.d>0)),cli:uniq(a.map(x=>x.c)).length}}
+function corte(){const por=D.rc.cobrar.a26-D.rc.abonos,ven=D.rc.vencido.a26-D.rc.abonos;return{por,ven,vig:por-ven,pct:ven/por}}
+function ytd(a,y,lim){return sum(D.fact.filter(x=>x.a==y&&x.f&&x.f<=lim&&(!F.c||x.c==F.c)&&(!F.t||x.t==F.t)))}
+const rF=()=>D.res.filter(x=>(!F.w||x.w==F.w)&&(!F.p||x.f.slice(0,7)==F.p));
+function RM(){const a=rF(),all=D.res.filter(x=>!F.w||x.w==F.w),pg=sum(a.filter(x=>x.k=='PAGO')),rx=sum(all.filter(x=>x.k=='RXH')),sal=sum(all.filter(x=>x.k=='PAGO'))-rx,
+ pt=grp(all.filter(x=>x.k=='PAGO'),x=>x.w),rt=grp(all.filter(x=>x.k=='RXH'),x=>x.w);return{pg,rx,sal,cum:rx/(rx+sal),n:Object.keys(pt).filter(w=>pt[w]-(rt[w]||0)>.005).length,pt,rt}}
+/* ---- helpers de dibujo ---- */
+const kpi=(l,v,s='',w='')=>`<div class="card k ${w}"><small>${l}</small><b>${v}</b><small>${s}</small></div>`;
+const tb=(h,r)=>`<div class="sc"><table><tr>${h.map((x,i)=>`<th class="${i?'n':''}">${x}</th>`).join('')}</tr>${r.map(f=>`<tr>${f.map((x,i)=>`<td class="${i?'n':''}">${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const bx=(t,id,c='s6')=>`<div class="card ${c}"><h3>${t}</h3><div class="ch"><canvas id="${id}"></canvas></div></div>`;
+function gr(id,type,labels,sets,o={}){const c=new Chart($('#'+id),{type,data:{labels,datasets:sets.map((s,i)=>({backgroundColor:type=='doughnut'?COL:COL[i],borderColor:type=='doughnut'?'#fff':COL[i],...s}))},
+ options:{maintainAspectRatio:false,indexAxis:o.h?'y':'x',plugins:{legend:{display:sets.length>1||type=='doughnut',position:'bottom'}},scales:type=='doughnut'?{}:{[o.h?'x':'y']:{ticks:{callback:v=>v>=1000?(v/1000)+'K':v}}}}});charts.push(c)}
+function barra(p,c){return`<div class="bar"><i style="width:${Math.min(100,p*100)}%;background:${c}"></i></div>`}
+/* ---- páginas ---- */
+function dibujar(){charts.forEach(c=>c.destroy());charts=[];const el=$('#pg');({PORTADA,RESUMEN,VENTAS,CARTERA,RESGUARDOS,BUSCADOR})[pagina](el)}
+function PORTADA(el){el.innerHTML=`<div class="por"><h2>ADMINISTRACIÓN</h2><h3 style="font-size:28px;margin:30px 0 4px">GISELLA CARRASCO</h3><div style="color:var(--g);font-size:22px">Administración</div>
+ <p class="note" style="display:inline-block">Actualizado al ${D.upd}</p><br><button class="go" onclick="ir('RESUMEN')">INICIAR PRESENTACIÓN ▶</button></div>`}
+function RESUMEN(el){const a=fF(),m=M(a),c=corte(),mm=MS.map((_,i)=>M(a.filter(x=>mes(x.f)==i+1))),cl=topN(grp(a,x=>x.c),10),tp=grp(a,x=>x.t);
+ el.innerHTML=`<div class="grid">${kpi('Facturación',K(m.fact),'según filtros')}${kpi('Por cobrar',K(c.por),'al corte '+D.rc.corte+' (neto de abonos)')}${kpi('Vencido',K(c.ven),P(c.pct)+' del por cobrar')}${kpi('Clientes activos',m.cli,'con facturas en el período')}${kpi('% Cobranza',P(m.cob/m.fact),'Meta: 95.0%')}
+ <div class="card k"><small>% Vencido (meta 10%)</small><b>${P(c.pct)}</b>${barra(c.pct/.5,c.pct>.25?'#C8102E':c.pct>.1?'#F2B705':'#4E8F3A')}<small>${c.pct>.1?'Excede meta del 10%':'Dentro de la meta'}</small></div>
+ ${bx('Evolución mensual de facturación','g1','s7')}${bx('Antigüedad de cartera vencida (días)','g2','s5')}${bx('Top clientes por facturación (S/)','g3','s7')}${bx('Distribución de ingresos por tipo de servicio','g4','s5')}</div>`;
+ gr('g1','bar',MS,[{label:'Facturado',data:mm.map(x=>x.fact)},{label:'Cobrado',data:mm.map(x=>x.cob)},{label:'Pendiente',data:mm.map(x=>x.pen)}]);
+ gr('g2','bar',TR,[{label:'Vencido',data:TR.map((_,i)=>sum(a.filter(x=>tramo(x)==i)))}]);
+ gr('g3','bar',cl.map(x=>x[0]),[{label:'Facturado',data:cl.map(x=>x[1])}],{h:1});gr('g4','doughnut',Object.keys(tp),[{data:Object.values(tp)}])}
+function VENTAS(el){const A=D.maxA,lim=D.corte,lp=(A-1)+lim.slice(4),ac=ytd(0,A,lim),pr=ytd(0,A-1,lp),dif=ac-pr,ts=uniq(D.fact.map(x=>x.t)),
+ fila=ts.map(t=>{const x=sum(D.fact.filter(r=>r.a==A&&r.t==t&&r.f<=lim&&(!F.c||r.c==F.c))),y=sum(D.fact.filter(r=>r.a==A-1&&r.t==t&&r.f<=lp&&(!F.c||r.c==F.c)));return[t,S(x),S(y),S(x-y),P(y?(x-y)/y:NaN)]}),
+ an=[...D.hist.map(h=>[h.a,h.t]),...uniq(D.fact.map(x=>x.a)).map(y=>[y,sum(D.fact.filter(x=>x.a==y))])].sort((a,b)=>a[0]-b[0]),
+ fa=D.fact.filter(x=>(!F.a||x.a==F.a)&&(!F.c||x.c==F.c)&&(!F.t||x.t==F.t)&&(!F.m||mes(x.f)==F.m));
+ el.innerHTML=`<div class="note">Ventas ${A} ${dif>=0?'superan a':'están por debajo de'} ${A-1} en ${P(Math.abs(dif/pr))} (S/ ${Math.round(Math.abs(dif)).toLocaleString('es-PE')}) — a ${D.rc.corte}</div><br>
+ <div class="grid">${kpi('Facturación YTD '+A,K(ac),'','w')}${kpi('YTD '+(A-1)+' (mismo período)',K(pr),'','w')}${kpi('Diferencia %',P(dif/pr),'','w')}${kpi('Diferencia S/',K(dif),'','w')}
+ ${bx('Facturación anual 2019 – '+A,'g1','s6')}<div class="card s6"><h3>Ventas ${A-1} vs ${A} (YTD) por tipo</h3>${tb(['Tipo','YTD '+A,'YTD '+(A-1),'DIF','DIF %'],fila)}</div>
+ <div class="card s12"><h3>Ventas por tipo de servicio y mes</h3>${tb(['Tipo',...MS],[...ts.map(t=>[t,...MS.map((_,i)=>{const v=sum(fa.filter(x=>x.t==t&&mes(x.f)==i+1));return v?Math.round(v).toLocaleString('es-PE'):'–'})])])}</div></div>`;
+ gr('g1','bar',an.map(x=>x[0]==A?'ACUM '+A:x[0]),[{label:'Facturado',data:an.map(x=>x[1])}])}
+function CARTERA(el){const c=corte(),a=fF().filter(x=>x.e=='PENDIENTE'),v=a.filter(x=>x.d>0),cl=topN(grp(a,x=>x.c),10),cs=uniq(v.map(x=>x.c)),at=v.length?sum(v,x=>x.d)/v.length:0;
+ el.innerHTML=`<div class="grid">${kpi('Por cobrar al corte',K(c.por),'','w')}${kpi('Vigente',K(c.vig),'','w')}${kpi('Vencido',K(c.ven),'','w')}${kpi('% Vencido',P(c.pct),'','w')}
+ ${kpi('Atraso promedio (días)',at.toFixed(0),'','w')}<div class="card s12"><h3>Facturas vencidas por antigüedad</h3>${tb(['Cliente',...TR,'Total'],cs.map(k=>[k,...TR.map((_,i)=>{const s=sum(v.filter(x=>x.c==k&&tramo(x)==i));return s?Math.round(s).toLocaleString('es-PE'):'–'}),S(sum(v.filter(x=>x.c==k)))]))}</div>
+ ${bx('Vigente vs. vencido','g1','s4')}${bx('Top 10 clientes por deuda','g2','s8')}
+ <div class="card s12"><h3>Abonos CTK por aplicar</h3>${tb(['Cliente','Fecha','Importe'],D.abon.map(x=>[x.c,x.f,S(x.i)]))}</div></div>`;
+ gr('g1','doughnut',['Vigente','Vencido'],[{data:[c.vig,c.ven]}]);gr('g2','bar',cl.map(x=>x[0]),[{label:'Pendiente',data:cl.map(x=>x[1])}],{h:1})}
+function RESGUARDOS(el){const r=RM(),a=rF(),sal=topN(Object.fromEntries(Object.keys(r.pt).map(w=>[w,r.pt[w]-(r.rt[w]||0)])),15),f=grp(a.filter(x=>x.k=='PAGO'),x=>x.f),fs=Object.keys(f).sort();
+ el.innerHTML=`<div class="grid">${kpi('Total pagado',S(r.pg),'','w')}${kpi('RXH emitidos',S(r.rx),'','w')}${kpi('Saldo pendiente',S(r.sal),'','w')}${kpi('Cumplimiento',P(r.cum),'','w')}${kpi('Con saldo pendiente',r.n,'trabajadores','w')}
+ ${bx('Saldo pendiente por trabajador (Top 15)','g1','s6')}${bx('Evolución por fecha de pago','g2','s6')}
+ <div class="card s12"><h3>Pagos por semana</h3>${tb(['Fecha','Total pagado','Beneficiarios','% del total'],fs.map(d=>[d,S(f[d]),new Set(a.filter(x=>x.k=='PAGO'&&x.f==d).map(x=>x.w)).size,P(f[d]/r.pg)]))}</div></div>`;
+ gr('g1','bar',sal.map(x=>x[0]),[{label:'Saldo',data:sal.map(x=>x[1])}],{h:1});gr('g2','bar',fs,[{label:'Pagado',data:fs.map(d=>f[d])}])}
+function BUSCADOR(el){const r=RM(),a=rF().filter(x=>x.k=='PAGO'),f=grp(a,x=>x.f),fs=Object.keys(f).sort(),ws=uniq(D.res.filter(x=>!F.w||x.w==F.w).map(x=>x.w));
+ el.innerHTML=`<div class="grid">${kpi('Total pagado',S(r.pg),'','w')}${kpi('RXH emitidos',S(r.rx),'','w')}${kpi('Saldo pendiente',S(r.sal),'','w')}
+ <div class="card k w"><small>Cumplimiento</small><b>${P(r.cum)}</b>${barra(r.cum,'#4E8F3A')}</div>
+ <div class="card s12"><h3>Detalle por trabajador</h3>${tb(['Trabajador','Total pagado','RXH emitidos','Saldo pendiente','Cumplimiento'],ws.map(w=>{const p=sum(a.filter(x=>x.w==w)),pt=r.pt[w]||0,rx=r.rt[w]||0;return[w,S(p),S(rx),S(pt-rx),P(pt?rx/pt:NaN)]}))}</div>
+ ${bx('Total pagado por fecha de pago','g1','s12')}</div>`;gr('g1','bar',fs,[{label:'Pagado',data:fs.map(d=>f[d])}])}
+</script></body></html>

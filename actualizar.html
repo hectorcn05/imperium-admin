@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Actualizar datos · IMPERIUM</title>
+<style>body{font:15px/1.5 Segoe UI,Arial,sans-serif;max-width:680px;margin:30px auto;padding:0 16px;background:#f4f4f4;color:#222}
+.c{background:#fff;border-radius:10px;padding:16px 20px;margin:14px 0;border-top:4px solid #C8102E}h1{color:#C8102E;font-size:22px}h3{margin:0 0 8px}
+input[type=password],input[type=file]{width:100%;padding:8px;margin:4px 0}button{background:#C8102E;color:#fff;border:0;padding:12px 20px;border-radius:6px;font-weight:700;cursor:pointer;font-size:15px}
+#log{white-space:pre-wrap;font-size:13px;background:#222;color:#9f9;padding:10px;border-radius:6px;display:none}</style></head><body>
+<h1>Actualizar datos del dashboard</h1>
+<div class="c"><h3>1. Clave de acceso</h3>La clave que usará tu jefa (si la cambias, avísale).<input id="k" type="password" placeholder="Clave"></div>
+<div class="c"><h3>2. Excel CONTROL DE FACTURAS KAME</h3>Unidad Y: → el archivo más reciente (v2).<input id="f1" type="file" accept=".xlsx"></div>
+<div class="c"><h3>3. Pagos de resguardos</h3>Carpeta «CONTROL DE RECIBOS RESGUARDOS - SEMANALES»: selecciona todos los archivos «Pagos …xlsx» (Ctrl+A).<input id="f2" type="file" accept=".xlsx" multiple></div>
+<div class="c"><button id="go">Generar data.enc</button><div id="log"></div></div>
+<div class="c"><h3>4. Subir a GitHub</h3>Entra a tu repositorio → <b>Add file → Upload files</b> → arrastra <b>data.enc</b> (reemplaza al anterior) → <b>Commit changes</b>. En 1–2 minutos el enlace queda actualizado.</div>
+<script src="xlsx.full.min.js"></script><script>
+const $=s=>document.querySelector(s),U=v=>v==null?'':String(v).replace(/\s+/g,' ').trim().toUpperCase(),
+nu=v=>typeof v=='number'?v:(v!=null&&v!==''&&!isNaN(+v)?+v:null),p2=n=>String(n).padStart(2,'0'),
+fd=v=>{if(typeof v=='number'&&v>20000&&v<80000)return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);
+ if(typeof v=='string'){const m=v.trim().match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;return`${y}-${p2(m[2])}-${p2(m[1])}`}}return null},
+rows=ws=>XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,blankrows:true}),
+leer=async f=>XLSX.read(await f.arrayBuffer(),{type:'array'}),
+MAPA={'MES':'Mes','FECHA EMISION':'FechaEmision','DIAS DE ATRASO':'DiasAtraso','CLIENTE':'Cliente','IMPORTE SIN IGV':'ImporteSinIGV','IMPORTE CON IGV':'ImporteConIGV','ESTATUS':'Estatus','T/S':'TipoServicio'},
+MESES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+const hallar=(R,set)=>{for(let i=0;i<R.length;i++)for(let j=0;j<R[i].length;j++)if(set.includes(U(R[i][j])))return[i,j]};
+const ultima=(R,f)=>{let h;R.forEach((r,i)=>r.forEach((v,j)=>{if(typeof v=='string'&&f(U(v)))h=[i,j]}));return h};
+function facturas(wb){const out=[],info=[];
+ for(const n of wb.SheetNames){if(['FACT ANUAL','CTAS X COBRAR'].includes(n))continue;const R=rows(wb.Sheets[n]);
+  const hi=R.slice(0,15).findIndex(r=>r.map(U).includes('CLIENTE')&&r.map(U).includes('IMPORTE CON IGV'));if(hi<0)continue;
+  const enc=R[hi].map((h,i)=>i?(MAPA[U(h)]||U(h)):'Factura'),reg=[];
+  for(const r of R.slice(hi+1)){const d={};enc.forEach((h,i)=>d[h]=r[i]);if(d.Factura==null||d.Cliente==null)continue;
+   let e=U(d.Estatus)||null;if(e=='ANULADO')e='ANULADA';let t=U(d.TipoServicio)||'SIN CLASIFICAR';
+   t={SEGURIDAD:'PATRIMONIAL',VERIFICACION:'VERIFICACIONES',OTROS:'OTROS SERVICIOS','OTROS SERV':'OTROS SERVICIOS'}[t]||t;
+   const f=fd(d.FechaEmision),mi=MESES.indexOf(U(d.Mes));
+   reg.push({c:String(d.Cliente).trim(),t,e,i:nu(d.ImporteConIGV)||0,s:nu(d.ImporteSinIGV)||0,d:nu(d.DiasAtraso),f,a:0,m:mi>=0?mi+1:(f?+f.slice(5,7):null)})}
+  const ys={};reg.forEach(x=>x.f&&(ys[x.f.slice(0,4)]=(ys[x.f.slice(0,4)]||0)+1));const y=+Object.entries(ys).sort((a,b)=>b[1]-a[1])[0]?.[0];
+  if(reg.length&&y){reg.forEach(x=>x.a=y);out.push(...reg);info.push(`  hoja «${n}»: ${reg.length} facturas (año ${y})`)}}
+ return{out,info}}
+function historico(wb){const R=rows(wb.Sheets['FACT ANUAL']),p=hallar(R,['PERIODO']);if(!p)return[];
+ return R.slice(p[0]+1).map(r=>({a:nu(r[p[1]]),t:nu(r[p[1]+3])||0})).filter(x=>x.a>=2019&&x.a<=2023)}
+function abonos(wb){const R=rows(wb.Sheets['CTAS X COBRAR']),p=hallar(R,['ABONOS CTK']),o=[];if(!p)return o;
+ for(const r of R.slice(p[0]+1)){const k=U(r[p[1]]);if(k==''||k=='TOTAL')break;const i=nu(r[p[1]+1]);if(i!=null)o.push({f:fd(r[p[1]]),i,c:'CTK LOGISTICS S.A.C',a:2026})}return o}
+function rcobrar(wb){const R=rows(wb.Sheets['CTAS X COBRAR']),g=(i,j)=>R[i]?.[j],n=v=>typeof v=='number'?v:0,
+ tit=ultima(R,s=>s.startsWith('RESUMEN DE CUENTAS POR COBRAR AL')),pc=ultima(R,s=>s=='PENDIENTE POR COBRAR'),pv=ultima(R,s=>s=='PENDIENTE VENCIDO'),ab=ultima(R,s=>s=='ABONOS CTK');
+ let abon=0;for(let i=ab[0]+1;i<R.length;i++)if(U(g(i,ab[1]))=='TOTAL'){abon=n(g(i,ab[1]+1));break}
+ const f=p=>({a25:n(g(p[0],p[1]+1)),a26:n(g(p[0],p[1]+2))});return{corte:U(g(...tit)).split(' AL ').pop().trim(),abonos:abon,cobrar:f(pc),vencido:f(pv)}}
+async function resguardos(fs){const o=[],info=[];
+ for(const f of fs){const nm=f.name.toLowerCase();if(nm.startsWith('~$')||!(nm.startsWith('pagos ')||nm.startsWith('copia de pagos ')))continue;
+  const wb=await leer(f);if(!wb.Sheets['RESUMEN'])continue;const R=rows(wb.Sheets['RESUMEN']),p=hallar(R,['APELLIDOS Y NOMBRES']);if(!p)continue;
+  const[h,cN]=p,H=R[h],cT=H.map(U).indexOf('TOTAL');let c=0;
+  for(const r of R.slice(h+1)){const w=r[cN]==null?'':String(r[cN]).trim();if(!w||w.toUpperCase()=='TOTAL')continue;
+   for(let j=cN+1;j<cT;j++){const i=nu(r[j]),d=fd(H[j]);if(i&&d){o.push({w,k:'PAGO',f:d,i});c++}}
+   const i=nu(r[cT+1]),d=fd(H[cN+1]);if(i&&d){o.push({w,k:'RXH',f:d,i});c++}}
+  info.push(`  ${f.name}: ${c} registros`)}return{o,info}}
+async function cifrar(obj,clave){const raw=new Uint8Array(await new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()),
+ salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),km=await crypto.subtle.importKey('raw',new TextEncoder().encode(clave),'PBKDF2',false,['deriveKey']),
+ k=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt']),
+ c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,raw)),out=new Uint8Array(28+c.length);out.set(salt);out.set(iv,16);out.set(c,28);return out}
+$('#go').onclick=async()=>{const L=$('#log');L.style.display='block';const say=t=>L.textContent+=t+'\n';L.textContent='';
+ try{const clave=$('#k').value,f1=$('#f1').files[0],f2=[...$('#f2').files];if(clave.length<8)return say('⚠ Escribe una clave de al menos 8 caracteres.');if(!f1)return say('⚠ Falta el Excel de KAME.');if(!f2.length)return say('⚠ Faltan los archivos de Pagos (resguardos).');
+  say('Leyendo '+f1.name+'…');const wb=await leer(f1),F=facturas(wb);F.info.forEach(say);if(!F.out.length)throw Error('No encontré facturas');
+  const R=await resguardos(f2);R.info.forEach(say);const d=new Date(Date.now()-5*36e5),
+  D={upd:`${p2(d.getUTCDate())}/${p2(d.getUTCMonth()+1)}/${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`,fact:F.out,hist:historico(wb),abon:abonos(wb),rc:rcobrar(wb),res:R.o};
+  say(`Total: ${D.fact.length} facturas, ${D.res.length} pagos/RXH, ${D.abon.length} abonos, corte ${D.rc.corte}`);say('Cifrando…');
+  const b=new Blob([await cifrar(D,clave)]),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='data.enc';a.click();say('✔ Listo: se descargó data.enc. Ahora súbelo a GitHub (paso 4).')}
+ catch(e){say('✖ Error: '+e.message+'\n(Copia este mensaje y envíalo para ajustarlo)')}}
+</script></body></html>
