@@ -38,6 +38,10 @@ th{background:#A50000}.RESGUARDOS th,.BUSCADOR th{background:#17181c}td>div{marg
 @keyframes flota{0%,100%{transform:translateY(0) scale(1);box-shadow:0 10px 18px #0006}50%{transform:translateY(-18px) scale(1.04);box-shadow:0 32px 36px #0005,0 0 30px #fff9}}
 .flecha{z-index:2;animation:avanza 1.4s ease-in-out infinite}
 @keyframes avanza{50%{transform:translateX(8px)}}
+.imp{display:flex;align-items:center;gap:4px;font-size:10px;height:19px}.imp span{width:64px;white-space:nowrap}.imp b{width:52px;text-align:right}
+.imp i{flex:1;position:relative;height:11px}.imp:not(.tot) i{background:linear-gradient(90deg,transparent 49.5%,#999 49.5% 50.5%,transparent 50.5%)}
+.imp u{position:absolute;top:0;height:100%;animation:crece 1.4s ease-out}.sube{left:50%;background:#18a34a;transform-origin:left}.baja{right:50%;background:#C8102E;transform-origin:right}
+@keyframes crece{from{transform:scaleX(0)}}.tot{border-top:1px solid #888;font-weight:700}
 </style></head><body>
 <div id="lock"><form id="f"><img src="logo.png" alt=""><h3 style="margin-top:10px">IMPERIUM · Administración</h3>
 <input id="pw" type="password" placeholder="Clave de acceso" autofocus><label style="font-size:12px"><input id="rec" type="checkbox" style="width:auto;margin:0 5px 0 0" checked>Recordar en este equipo</label>
@@ -108,6 +112,10 @@ function RESUMEN(g){const a=fF(),m=M(a),c=corte(),A=D.maxA,L=D.corte,ac=ytd(0,A,
  gr('g3','bar',cl.map(x=>x[0].slice(0,34)),[{data:cl.map(x=>x[1])}],{h:1,f:n=>'S/ '+(n/1e6).toFixed(2)+' mill.'});dona('g4',Object.keys(tp),Object.values(tp),mill(m.fact));
  dona('g5',['Vencido',''],[Math.min(c.pct,.5),Math.max(.5-c.pct,0)],P(c.pct),{rotation:-90,circumference:180,plugins:{legend:{display:false}},events:[]})};
  return K6.map((k,i)=>`<div class="a card kpi" style="${at(229+i*185.6,112,174,81)}"><small>${k[0]}</small><b class="${k[3]||''}">${k[1]}</b><small class="${k[4]||''}">${k[2]}</small></div>`).join('')+box(229,202,418,235,`Evolución Mensual de Facturación (${ys[0]} – ${ys.at(-1)})`,cv('g1'))+box(658,202,672,235,'Top Clientes por Facturación (Soles)',cv('g3'))+box(229,444,494,235,'Antigüedad de Cartera Vencida (en días)',cv('g2'))+box(735,449,482,230,'Distribución de Ingresos por Tipo de Servicio',cv('g4'))+box(22,530,187,144,'Estado de Alerta de Cobranza',cv('g5'))+flecha('guardias1',1200,'VENTAS',134)}
+function impacto(R,d){const L=R.map(r=>[r.t,r.c-r.p]).filter(x=>Math.abs(x[1])>=1).sort((a,b)=>b[1]-a[1]),max=Math.max(1,...L.map(x=>Math.abs(x[1]))),
+ N={'OTROS SERVICIOS':'Otros','PATRIMONIAL':'Patrimonial','RESGUARDO':'Resguardo','SIN CLASIFICAR':'Sin clasificar','VENTA DE ACTIVO':'Venta activo','VERIFICACIONES':'Verificac.'},
+ k=v=>(v<0?'−':'+')+(Math.abs(v)/1000).toFixed(Math.abs(v)<10000?1:0)+' mil';
+ return L.map(([t,v])=>`<div class="imp" title="${t}: S/ ${Math.round(v).toLocaleString('en-US')}"><span>${N[t]||t}</span><i><u class="${v<0?'baja':'sube'}" style="width:${Math.max(2,Math.abs(v)/max*50)}%"></u></i><b class="${v<0?'rojo':'verde'}">${k(v)}</b></div>`).join('')+`<div class="imp tot"><span>Total</span><i></i><b class="${d<0?'rojo':'verde'}">${k(d)}</b></div>`}
 function VENTAS(g){const A=+F.a||D.maxA,L=D.corte,lp=(A-1)+L.slice(4),ac=ytd(0,A,A+L.slice(4)),pr=ytd(0,A-1,lp),d=ac-pr,base=D.fact.filter(x=>okT(x)&&(!F.c||x.c==F.c)&&(!F.m||mes(x.f)==F.m)),fa=base.filter(x=>x.a==A),ts=uniq(base.filter(x=>x.a==A||x.a==A-1).map(x=>x.t)),
  R=ts.map(t=>{const s=(y,l)=>sum(base.filter(x=>x.t==t&&x.a==y&&(!l||x.f<=l)));return{t,tot:s(A-1),p:s(A-1,lp),c:s(A,A+L.slice(4))}}),dif=R.map(r=>r.c-r.p),max=Math.max(1,...ts.flatMap(t=>MS.map((_,i)=>sum(fa.filter(x=>x.t==t&&mes(x.f)==i+1))))),
  sube=(n,s)=>`<span class="${n<0?'rojo':'verde'}">${n<0?'🡇':'🡅'} ${s}</span>`,pc=(a,b)=>b?sube(a-b,((a-b)/b*100).toFixed(2)+' %'):'',df=(a,b)=>sube(a-b,(a-b).toLocaleString('en-US',{maximumFractionDigits:2})),
@@ -115,13 +123,13 @@ function VENTAS(g){const A=+F.a||D.maxA,L=D.corte,lp=(A-1)+L.slice(4),ac=ytd(0,A
  up=R[dif.indexOf(Math.max(...dif))],dn=R[dif.indexOf(Math.min(...dif))];
  let run=0;const wf=dif.map(v=>[run,run+=v]);
  g.f=()=>{gr('g1','bar',an.map(x=>x[0]==D.maxA?'ACUM '+x[0]:x[0]),[{data:an.map(x=>x[1])}],{f:n=>(n/1e6).toFixed(1)+' mill.'});
- charts.push(new Chart($('#g2'),{type:'bar',data:{labels:[...ts,'Total'],datasets:[{data:[...wf,[0,d]],backgroundColor:[...dif,d].map(v=>v<0?'#C8102E':'#18a34a')}]},options:{maintainAspectRatio:false,animation:{duration:1400},plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:7},autoSkip:false}},y:{display:false}}}}))};
+ };
  const sm=(y)=>sum(fa.filter(y));
  return [['Facturación acumulada',mill(sum(fa))],['Vs mismo período '+(A-1),pr?(d/pr*100).toFixed(2)+' %':'',d<0?'rojo':'verde'],['Diferencia en S/',(d/1000).toFixed(2)+' mil'],['Mismo período '+(A-1),(pr/1e6).toFixed(2)+' mill.']].map((k,i)=>kpi(229+i*278,267,...k)).join('')
  +box(229,194,1101,210,'Ventas por tipo de servicio y mes',tb(['TipoServicio',...MS,'Total'],ts.map(t=>[t,...MS.map((_,i)=>{const s=sm(x=>x.t==t&&mes(x.f)==i+1);return s?`<div style="background:rgba(200,16,46,${(s/max*.35).toFixed(2)})">${N(s)}</div>`:''}),N(sm(x=>x.t==t))]),['Total',...MS.map((_,i)=>N(sm(x=>mes(x.f)==i+1))),N(sum(fa))]))
  +box(229,416,494,220,`Ventas ${A-1} vs ${A}`,tb(['TipoServicio',(A-1)+' total','Acum. '+(A-1),'Acum. '+A,'DIF','DIF %'],R.map(r=>[r.t,N(r.tot),N(r.p),N(r.c),df(r.c,r.p),pc(r.c,r.p)]),['Total',N(sum(R,r=>r.tot)),N(pr),N(ac),N(d),pr?(d/pr*100).toFixed(2)+' %':'']))
  +`<div class="a card nota" style="${at(229,648,494,32)}">Ene-${L.slice(8)} ${MS[+L.slice(5,7)-1]} ${A} vs ${A-1}: ${d<0?'−':'+'}S/ ${Math.round(Math.abs(d)).toLocaleString('en-US')} (${(d/pr*100).toFixed(1)}%). Sube más ${up?.t} y baja más ${dn?.t}.</div>`
- +box(735,416,462,264,`Facturación anual ${an[0]?.[0]} – ${D.maxA}`,cv('g1'))+box(14,513,203,168,'¿Qué explica la diferencia?',cv('g2'))+flecha('guardias2',1199,'CARTERA',136)}
+ +box(735,416,462,264,`Facturación anual ${an[0]?.[0]} – ${D.maxA}`,cv('g1'))+box(14,513,203,168,'¿Qué explica la diferencia?',impacto(R,d))+flecha('guardias2',1199,'CARTERA',136)}
 function CARTERA(g){const c=corte(),a=fF().filter(x=>x.e=='PENDIENTE'),v=a.filter(x=>x.d>0),cl=topN(grp(a,x=>x.c),99),ys=uniq(a.map(x=>x.a)),cs=uniq(v.map(x=>x.c)),s=f=>N(sum(a.filter(f)));
  g.f=()=>{gr('g1','doughnut',['Vigente','Vencido'],[{data:[c.vig,c.ven]}]);gr('g2','bar',cl.slice(0,10).map(x=>x[0].slice(0,14)),[{data:cl.slice(0,10).map(x=>x[1])}],{h:1,f:n=>Math.round(n/1000)+' mil'})};
  return kpi(229,208,'Por cobrar al corte',mil(c.por))+kpi(446,208,'Vigente',mil(c.vig))+kpi(663,208,'Vencido al corte',mil(c.ven),'rojo')+kpi(893,208,'% Vencido al corte',(c.pct*100).toFixed(1)+'%','rojo')+kpi(1113,217,'Atraso prom. (días)',(v.length?sum(v,x=>x.d)/v.length:0).toFixed(2))
