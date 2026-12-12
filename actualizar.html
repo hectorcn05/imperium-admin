@@ -21,18 +21,20 @@ MAPA={'MES':'Mes','FECHA EMISION':'FechaEmision','DIAS DE ATRASO':'DiasAtraso','
 MESES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
 const hallar=(R,set)=>{for(let i=0;i<R.length;i++)for(let j=0;j<R[i].length;j++)if(set.includes(U(R[i][j])))return[i,j]};
 const ultima=(R,f)=>{let h;R.forEach((r,i)=>r.forEach((v,j)=>{if(typeof v=='string'&&f(U(v)))h=[i,j]}));return h};
-function facturas(wb){const out=[],info=[];
+function facturas(wb){const out=[],info=[],CC=[];
  for(const n of wb.SheetNames){if(['FACT ANUAL','CTAS X COBRAR'].includes(n))continue;const R=rows(wb.Sheets[n]);
   const hi=R.slice(0,15).findIndex(r=>r.map(U).includes('CLIENTE')&&r.map(U).includes('IMPORTE CON IGV'));if(hi<0)continue;
-  const enc=R[hi].map((h,i)=>i?(MAPA[U(h)]||U(h)):'Factura'),reg=[];
-  for(const r of R.slice(hi+1)){const d={};enc.forEach((h,i)=>d[h]=r[i]);if(d.Factura==null||d.Cliente==null)continue;
-   let e=U(d.Estatus)||null;if(e=='ANULADO')e='ANULADA';let t=U(d.TipoServicio)||'SIN CLASIFICAR';
+  const enc=R[hi].map((h,i)=>i?(MAPA[U(h)]||U(h)):'Factura'),reg=[],cc={};
+  R.slice(0,hi).forEach(r=>r.forEach((v,j)=>{const k=U(v);if(k=='PENDIENTE POR COBRAR'||k=='PENDIENTE VENCIDO'){const x=r.slice(j+1).find(z=>typeof z=='number');if(x!=null)cc[k=='PENDIENTE VENCIDO'?'ven':'por']=x}}));
+  for(const r of R.slice(hi+1)){const d={};enc.forEach((h,i)=>{if(d[h]==null||d[h]==='')d[h]=r[i]});if(d.Factura==null||d.Cliente==null||!/\d/.test(String(d.Factura)))continue;
+   let e=U(d.Estatus)||null;if(e=='ANULADO')e='ANULADA';let t=U(d.TipoServicio);if(t=='SIN CLASIFICAR')t='';
    t={SEGURIDAD:'PATRIMONIAL',VERIFICACION:'VERIFICACIONES',OTROS:'OTROS SERVICIOS','OTROS SERV':'OTROS SERVICIOS'}[t]||t;
    const f=fd(d.FechaEmision),mi=MESES.indexOf(U(d.Mes));
    reg.push({c:String(d.Cliente).trim(),t,e,i:nu(d.ImporteConIGV)||0,s:nu(d.ImporteSinIGV)||0,d:nu(d.DiasAtraso),f,a:0,m:mi>=0?mi+1:(f?+f.slice(5,7):null)})}
   const ys={};reg.forEach(x=>x.f&&(ys[x.f.slice(0,4)]=(ys[x.f.slice(0,4)]||0)+1));const y=+Object.entries(ys).sort((a,b)=>b[1]-a[1])[0]?.[0];
-  if(reg.length&&y){reg.forEach(x=>x.a=y);out.push(...reg);info.push(`  hoja «${n}»: ${reg.length} facturas (año ${y})`)}}
- return{out,info}}
+  if(reg.length&&y){if(cc.por!=null)CC.push({y,...cc});reg.forEach(x=>x.a=y);out.push(...reg);info.push(`  hoja «${n}»: ${reg.length} facturas (año ${y})`)}}
+ const mo={};out.forEach(x=>{if(x.t){const m=mo[x.c]=mo[x.c]||{};m[x.t]=(m[x.t]||0)+1}});let vac=0;out.forEach(x=>{if(!x.t){vac++;const m=mo[x.c];x.t=m?Object.entries(m).sort((p,q)=>q[1]-p[1])[0][0]:'OTROS SERVICIOS'}});if(vac)info.push(`  facturas sin T/S completadas con el servicio habitual del cliente: ${vac}`);
+ return{out,info,cc:CC.sort((p,q)=>q.y-p.y)[0]}}
 function historico(wb){const R=rows(wb.Sheets['FACT ANUAL']),p=hallar(R,['PERIODO']);if(!p)return[];
  return R.slice(p[0]+1).map(r=>({a:nu(r[p[1]]),t:nu(r[p[1]+3])||0})).filter(x=>x.a>=2019&&x.a<=2023)}
 function abonos(wb){const R=rows(wb.Sheets['CTAS X COBRAR']),p=hallar(R,['ABONOS CTK']),o=[];if(!p)return o;
@@ -56,8 +58,9 @@ async function cifrar(obj,clave){const raw=new Uint8Array(await new Response(new
 $('#go').onclick=async()=>{const L=$('#log');L.style.display='block';const say=t=>L.textContent+=t+'\n';L.textContent='';
  try{const clave=$('#k').value,f1=$('#f1').files[0],f2=[...$('#f2').files];if(clave.length<8)return say('⚠ Escribe una clave de al menos 8 caracteres.');if(!f1)return say('⚠ Falta el Excel de KAME.');if(!f2.length)return say('⚠ Faltan los archivos de Pagos (resguardos).');
   say('Leyendo '+f1.name+'…');const wb=await leer(f1),F=facturas(wb);F.info.forEach(say);if(!F.out.length)throw Error('No encontré facturas');
+  {const nf=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});[...new Set(F.out.map(x=>x.a))].sort().forEach(y=>{const q=F.out.filter(x=>x.a==y&&x.e!='ANULADA'),s=g=>q.filter(g).reduce((t,x)=>t+x.i,0);say(`  ${y}: facturado S/ ${nf(s(()=>1))} · pendiente S/ ${nf(s(x=>x.e=='PENDIENTE'))}`)});if(F.cc)say(`  Tabla CUENTAS POR COBRAR (hoja ${F.cc.y}): por cobrar S/ ${nf(F.cc.por)} · vencido S/ ${nf(F.cc.ven||0)}`)}
   const R=await resguardos(f2);R.info.forEach(say);const d=new Date(Date.now()-5*36e5),
-  D={upd:`${p2(d.getUTCDate())}/${p2(d.getUTCMonth()+1)}/${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`,fact:F.out,hist:historico(wb),abon:abonos(wb),rc:rcobrar(wb),res:R.o};
+  D={upd:`${p2(d.getUTCDate())}/${p2(d.getUTCMonth()+1)}/${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`,fact:F.out,hist:historico(wb),abon:abonos(wb),rc:rcobrar(wb),cc:F.cc,res:R.o};
   say(`Total: ${D.fact.length} facturas, ${D.res.length} pagos/RXH, ${D.abon.length} abonos, corte ${D.rc.corte}`);say('Cifrando…');
   const b=new Blob([await cifrar(D,clave)]),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='data.enc';a.click();say('✔ Listo: se descargó data.enc. Ahora súbelo a GitHub (paso 4).')}
  catch(e){say('✖ Error: '+e.message+'\n(Copia este mensaje y envíalo para ajustarlo)')}}
