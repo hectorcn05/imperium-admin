@@ -43,6 +43,12 @@ function rcobrar(wb){const R=rows(wb.Sheets['CTAS X COBRAR']),g=(i,j)=>R[i]?.[j]
  tit=ultima(R,s=>s.startsWith('RESUMEN DE CUENTAS POR COBRAR AL')),pc=ultima(R,s=>s=='PENDIENTE POR COBRAR'),pv=ultima(R,s=>s=='PENDIENTE VENCIDO'),ab=ultima(R,s=>s=='ABONOS CTK');
  let abon=0;for(let i=ab[0]+1;i<R.length;i++)if(U(g(i,ab[1]))=='TOTAL'){abon=n(g(i,ab[1]+1));break}
  const f=p=>({a25:n(g(p[0],p[1]+1)),a26:n(g(p[0],p[1]+2))});return{corte:U(g(...tit)).split(' AL ').pop().trim(),abonos:abon,cobrar:f(pc),vencido:f(pv)}}
+function analisis(wb){const R=rows(wb.Sheets['CTAS X COBRAR']),o=[];
+ for(let i=0;i<R.length;i++)for(let j=0;j<(R[i]||[]).length;j++){if(U(R[i][j])!='RESUMEN')continue;
+  let n='';for(let k=1;k<=4&&!n;k++){const v=R[i-k]?.[j];if(typeof v=='string'&&U(v)&&U(v)!='RESUMEN')n=U(v)}if(!n)continue;
+  const b={n};for(let k=1;k<=6;k++){const l=U(R[i+k]?.[j]);if(!l)break;const v=nu(R[i+k]?.[j+1]);if(v==null)continue;
+   if(l=='DEUDA TOTAL')b.t=v;else if(l=='PAGADO')b.p=v;else if(l=='SALDO')b.s=v}
+  if(b.t!=null){if(b.s==null)b.s=b.t-(b.p||0);o.push(b)}}return o}
 async function resguardos(fs){const o=[],info=[];
  for(const f of fs){const nm=f.name.toLowerCase();if(nm.startsWith('~$')||!(nm.startsWith('pagos ')||nm.startsWith('copia de pagos ')))continue;
   const wb=await leer(f);if(!wb.Sheets['RESUMEN'])continue;const R=rows(wb.Sheets['RESUMEN']),p=hallar(R,['APELLIDOS Y NOMBRES']);if(!p)continue;
@@ -61,8 +67,8 @@ $('#go').onclick=async()=>{const L=$('#log');L.style.display='block';const say=t
   {const nf=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});[...new Set(F.out.map(x=>x.a))].sort().forEach(y=>{const q=F.out.filter(x=>x.a==y&&x.e!='ANULADA'),s=g=>q.filter(g).reduce((t,x)=>t+x.i,0);say(`  ${y}: facturado S/ ${nf(s(()=>1))} · pendiente S/ ${nf(s(x=>x.e=='PENDIENTE'))}`)});if(F.cc)say(`  Tabla CUENTAS POR COBRAR (hoja ${F.cc.y}): por cobrar S/ ${nf(F.cc.por)} · vencido S/ ${nf(F.cc.ven||0)}`)}
   const T=(f,v)=>{try{return f()}catch(e){say('  (aviso: no se pudo leer una tabla opcional: '+e.message+')');return v}};
   const R=await resguardos(f2);R.info.forEach(say);const d=new Date(Date.now()-5*36e5),
-  D={upd:`${p2(d.getUTCDate())}/${p2(d.getUTCMonth()+1)}/${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`,fact:F.out,hist:T(()=>historico(wb),[]),abon:T(()=>abonos(wb),[]),rc:T(()=>rcobrar(wb),{corte:`${p2(d.getUTCDate())}-${p2(d.getUTCMonth()+1)}-${String(d.getUTCFullYear()).slice(2)}`,abonos:0,cobrar:{a25:0,a26:F.cc?F.cc.por:0},vencido:{a25:0,a26:F.cc?(F.cc.ven||0):0}}),cc:F.cc,res:R.o};
-  say(`Total: ${D.fact.length} facturas, ${D.res.length} pagos/RXH, ${D.abon.length} abonos, corte ${D.rc.corte}`);say('Cifrando…');
+  D={upd:`${p2(d.getUTCDate())}/${p2(d.getUTCMonth()+1)}/${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`,fact:F.out,hist:T(()=>historico(wb),[]),abon:T(()=>abonos(wb),[]),rc:T(()=>rcobrar(wb),{corte:`${p2(d.getUTCDate())}-${p2(d.getUTCMonth()+1)}-${String(d.getUTCFullYear()).slice(2)}`,abonos:0,cobrar:{a25:0,a26:F.cc?F.cc.por:0},vencido:{a25:0,a26:F.cc?(F.cc.ven||0):0}}),cc:F.cc,an:T(()=>analisis(wb),[]),res:R.o};
+  D.an.forEach(x=>say(`  Análisis 50+ días «${x.n}»: deuda ${x.t} · pagado ${x.p||0} · saldo ${x.s}`));say(`Total: ${D.fact.length} facturas, ${D.res.length} pagos/RXH, ${D.abon.length} abonos, corte ${D.rc.corte}`);say('Cifrando…');
   const b=new Blob([await cifrar(D,clave)]),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='data.enc';a.click();say('✔ Listo: se descargó data.enc. Ahora súbelo a GitHub (paso 4).')}
  catch(e){say('✖ Error: '+e.message+'\n(Copia este mensaje y envíalo para ajustarlo)')}}
 </script></body></html>
