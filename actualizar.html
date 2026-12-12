@@ -22,7 +22,7 @@ MESES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIE
 const hallar=(R,set)=>{for(let i=0;i<R.length;i++)for(let j=0;j<R[i].length;j++)if(set.includes(U(R[i][j])))return[i,j]};
 const ultima=(R,f)=>{let h;R.forEach((r,i)=>r.forEach((v,j)=>{if(typeof v=='string'&&f(U(v)))h=[i,j]}));return h};
 function facturas(wb){const out=[],info=[],CC=[];
- for(const n of wb.SheetNames){if(['FACT ANUAL','CTAS X COBRAR'].includes(n))continue;const R=rows(wb.Sheets[n]);
+ for(const n of wb.SheetNames){if(!/^20\d{2}$/.test(n.trim()))continue;const R=rows(wb.Sheets[n]);
   const hi=R.slice(0,15).findIndex(r=>r.map(U).includes('CLIENTE')&&r.map(U).includes('IMPORTE CON IGV'));if(hi<0)continue;
   const enc=R[hi].map((h,i)=>i?(MAPA[U(h)]||U(h)):'Factura'),reg=[],cc={};
   R.slice(0,hi).forEach(r=>r.forEach((v,j)=>{const k=U(v);if(k=='PENDIENTE POR COBRAR'||k=='PENDIENTE VENCIDO'){const x=r.slice(j+1).find(z=>typeof z=='number');if(x!=null)cc[k=='PENDIENTE VENCIDO'?'ven':'por']=x}}));
@@ -59,8 +59,9 @@ $('#go').onclick=async()=>{const L=$('#log');L.style.display='block';const say=t
  try{const clave=$('#k').value,f1=$('#f1').files[0],f2=[...$('#f2').files];if(clave.length<8)return say('⚠ Escribe una clave de al menos 8 caracteres.');if(!f1)return say('⚠ Falta el Excel de KAME.');if(!f2.length)return say('⚠ Faltan los archivos de Pagos (resguardos).');
   say('Leyendo '+f1.name+'…');const wb=await leer(f1),F=facturas(wb);F.info.forEach(say);if(!F.out.length)throw Error('No encontré facturas');
   {const nf=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});[...new Set(F.out.map(x=>x.a))].sort().forEach(y=>{const q=F.out.filter(x=>x.a==y&&x.e!='ANULADA'),s=g=>q.filter(g).reduce((t,x)=>t+x.i,0);say(`  ${y}: facturado S/ ${nf(s(()=>1))} · pendiente S/ ${nf(s(x=>x.e=='PENDIENTE'))}`)});if(F.cc)say(`  Tabla CUENTAS POR COBRAR (hoja ${F.cc.y}): por cobrar S/ ${nf(F.cc.por)} · vencido S/ ${nf(F.cc.ven||0)}`)}
+  const T=(f,v)=>{try{return f()}catch(e){say('  (aviso: no se pudo leer una tabla opcional: '+e.message+')');return v}};
   const R=await resguardos(f2);R.info.forEach(say);const d=new Date(Date.now()-5*36e5),
-  D={upd:`${p2(d.getUTCDate())}/${p2(d.getUTCMonth()+1)}/${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`,fact:F.out,hist:historico(wb),abon:abonos(wb),rc:rcobrar(wb),cc:F.cc,res:R.o};
+  D={upd:`${p2(d.getUTCDate())}/${p2(d.getUTCMonth()+1)}/${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`,fact:F.out,hist:T(()=>historico(wb),[]),abon:T(()=>abonos(wb),[]),rc:T(()=>rcobrar(wb),{corte:`${p2(d.getUTCDate())}-${p2(d.getUTCMonth()+1)}-${String(d.getUTCFullYear()).slice(2)}`,abonos:0,cobrar:{a25:0,a26:F.cc?F.cc.por:0},vencido:{a25:0,a26:F.cc?(F.cc.ven||0):0}}),cc:F.cc,res:R.o};
   say(`Total: ${D.fact.length} facturas, ${D.res.length} pagos/RXH, ${D.abon.length} abonos, corte ${D.rc.corte}`);say('Cifrando…');
   const b=new Blob([await cifrar(D,clave)]),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='data.enc';a.click();say('✔ Listo: se descargó data.enc. Ahora súbelo a GitHub (paso 4).')}
  catch(e){say('✖ Error: '+e.message+'\n(Copia este mensaje y envíalo para ajustarlo)')}}
