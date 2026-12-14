@@ -93,6 +93,9 @@ table{font-size:10.5px}td{padding:2px 5px}th{padding:4px 5px}.imp{height:17px}
 .a50 .ok{background:#DCFCE7;color:#166534}.a50 .md{background:#FEF3C7;color:#92400E}.a50 .mal{background:#FEE2E2;color:#B91C1C}
 .a50 .sl{color:#555}.a50 .tt{margin-top:auto;border:1px solid #d9d9d9;border-radius:6px;padding:4px 7px;font-weight:600;font-size:10px}
 .dark .a50 .br{background:#3a3d48}.dark .a50 .sl,.dark .a50 .sb{color:#bbb}.dark .a50 .tt{border-color:#555}
+.pl{display:inline-block;min-width:34px;text-align:center;padding:1px 7px;border-radius:10px;font-weight:700}
+.pl.ok{background:#DCFCE7;color:#166534}.pl.md{background:#FEF3C7;color:#92400E}.pl.mal{background:#FEE2E2;color:#B91C1C}
+.ten{font-size:11px;line-height:1.4}.mgt td:first-child,.mgt th:first-child{text-align:left;font-weight:700}
 </style></head><body>
 <div id="lock"><form id="f"><img src="logo.png" alt=""><h3 style="margin-top:10px">IMPERIUM · Administración</h3>
 <input id="pw" type="password" placeholder="Clave de acceso" autofocus><label style="font-size:12px"><input id="rec" type="checkbox" style="width:auto;margin:0 5px 0 0" checked>Recordar en este equipo</label>
@@ -126,7 +129,7 @@ function ytd(a,y,lim){return sum(D.fact.filter(x=>x.a==y&&x.f&&x.f<=lim&&(!F.c||
 const rF=()=>D.res.filter(x=>(!F.w.size||F.w.has(x.w))&&(!F.p||x.f.slice(0,7)==F.p));
 function RM(){const a=rF(),all=a,pg=sum(a.filter(x=>x.k=='PAGO')),rx=sum(all.filter(x=>x.k=='RXH')),sal=sum(all.filter(x=>x.k=='PAGO'))-rx,
  pt=grp(all.filter(x=>x.k=='PAGO'),x=>x.w),rt=grp(all.filter(x=>x.k=='RXH'),x=>x.w);return{pg,rx,sal,cum:rx/(rx+sal),n:Object.keys(pt).filter(w=>pt[w]-(rt[w]||0)>.005).length,pt,rt}}
-const PG=['RESUMEN','VENTAS','CARTERA','RESGUARDOS','BUSCADOR'],TIT={RESUMEN:'RESUMEN',VENTAS:'VENTAS',CARTERA:'CARTERA',RESGUARDOS:'PAGOS A RESGUARDOS',BUSCADOR:'BUSCADOR DE PAGOS'};
+const PG=['RESUMEN','VENTAS','CARTERA','RESGUARDOS','BUSCADOR','MARGEN'],TIT={RESUMEN:'RESUMEN',VENTAS:'VENTAS',CARTERA:'CARTERA',RESGUARDOS:'PAGOS A RESGUARDOS',BUSCADOR:'BUSCADOR DE PAGOS',MARGEN:'MARGEN DE RESGUARDOS'};
 const mil=n=>'S/ '+(n/1000).toFixed(2)+' mil',S2=n=>'S/ '+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),N=n=>n?S2(n).slice(3):'',P2=n=>isFinite(n)?(n*100).toFixed(2)+'%':'',fch=d=>`${+d.slice(8)}/${d.slice(5,7)}/${d.slice(2,4)}`;
 let q='';
 const at=(x,y,w,h)=>`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
@@ -140,11 +143,11 @@ const etiquetas={id:'et',afterDatasetsDraw(c,_,o){if(!o.f)return;const x=c.ctx;x
 function gr(id,type,labels,sets,o={}){const d=type=='doughnut';charts.push(new Chart($('#'+id),{type,plugins:[etiquetas],data:{labels,datasets:sets.map((s,i)=>{const o={backgroundColor:d?COL:COL[i],...s};o.backgroundColor=Array.isArray(o.backgroundColor)?o.backgroundColor.map(KT):KT(o.backgroundColor);return o})},
  options:{maintainAspectRatio:false,animation:{duration:1400},devicePixelRatio:2,onClick:(e,l)=>o.click&&l.length&&setTimeout(()=>o.click(l[0].index)),onHover:(e,l)=>{e.native.target.style.cursor=o.click&&l.length?'pointer':'default'},indexAxis:o.h?'y':'x',cutout:d?'65%':undefined,layout:{padding:{top:o.h?0:16,right:o.h?60:0}},plugins:{et:{f:o.f},tooltip:{backgroundColor:'#17181c',cornerRadius:8,padding:10,callbacks:{label:c=>{const v=typeof c.parsed=='number'?c.parsed:(c.chart.options.indexAxis=='y'?c.parsed.x:c.parsed.y);return(c.dataset.label?c.dataset.label+': ':'')+(o.nu?S2(v).slice(3):S2(v))}}},legend:{display:sets.length>1||d,position:'bottom',labels:{boxWidth:8}}},
  scales:d?{}:{x:{display:!o.h,grid:{display:false},ticks:{maxRotation:0,autoSkip:false,font:{size:10}}},y:{display:!!o.h,grid:{display:false},ticks:{autoSkip:false,font:{size:10}}}}}}))}
-const ETQ={a:'Año',ar:'Año',t:'Tipo Servicio',m:'Mes',c:'Cliente',g:'Antigüedad',p:'Mes de pago'};
-const SL={RESUMEN:['ar','m','c','t'],VENTAS:['a','m','c','t'],CARTERA:['a','c','g'],RESGUARDOS:['p'],BUSCADOR:['p']};
-function opciones(k){const f=D.fact;if(k=='ar')k='a';return{a:uniq(f.map(x=>x.a)).map(x=>[x,x]),m:MS.map((x,i)=>[i+1,x]),c:uniq(f.map(x=>x.c)).map(x=>[x,x]),t:uniq(f.map(x=>x.t)).map(x=>[x,x]),g:TR.map((x,i)=>[i,x]),p:uniq(D.res.map(x=>x.f.slice(0,7))).map(x=>[x,MS[+x.slice(5)-1]+' '+x.slice(0,4)])}[k]}
-const limpio=()=>({a:String(D.maxA),ar:'',m:'',c:'',t:new Set(),g:new Set(),w:new Set(),p:''});
-function panel(){const res=pagina=='RESGUARDOS'||pagina=='BUSCADOR';
+const ETQ={a:'Año',ar:'Año',t:'Tipo Servicio',m:'Mes',c:'Cliente',g:'Antigüedad',p:'Mes de pago',pm:'Mes de pago'};
+const SL={RESUMEN:['ar','m','c','t'],VENTAS:['a','m','c','t'],CARTERA:['a','c','g'],RESGUARDOS:['p'],BUSCADOR:['p'],MARGEN:['pm']};
+function opciones(k){const f=D.fact;if(k=='ar')k='a';return{a:uniq(f.map(x=>x.a)).map(x=>[x,x]),m:MS.map((x,i)=>[i+1,x]),c:uniq(f.map(x=>x.c)).map(x=>[x,x]),t:uniq(f.map(x=>x.t)).map(x=>[x,x]),g:TR.map((x,i)=>[i,x]),p:uniq(D.res.map(x=>x.f.slice(0,7))).map(x=>[x,MS[+x.slice(5)-1]+' '+x.slice(0,4)]),pm:[...new Set(D.res.map(sm).filter(m=>m>=1&&m<=12))].sort((a,b)=>a-b).map(m=>[m,MS[m-1]])}[k]}
+const limpio=()=>({a:String(D.maxA),ar:'',m:'',c:'',t:new Set(),g:new Set(),w:new Set(),p:'',pm:''});
+function panel(){const res=pagina=='RESGUARDOS'||pagina=='BUSCADOR'||pagina=='MARGEN';
  return`<div class="a card panel" style="${at(14,110,203,({CARTERA:345,RESUMEN:414,VENTAS:398})[pagina]||569)}"><h2>PANEL DE CONTROL</h2>${SL[pagina].map(k=>k=='t'||k=='g'?`<label>${ETQ[k]}:</label>`+lista(k,opciones(k)):`<label>${ETQ[k]}:</label><select data-k="${k}"><option value="">Todas</option>${opciones(k).map(([v,t])=>`<option value="${v}"${String(F[k])==String(v)?' selected':''}>${t}</option>`).join('')}</select>`).join('')}
  ${res?`<label>Trabajador:</label><input id="q" placeholder="Buscar" value="${q}"><div id="ws">${uniq(D.res.map(x=>x.w)).map(w=>`<label class="w" title="${w}"><input type="checkbox" value="${w}"${F.w.has(w)?' checked':''}>${w}</label>`).join('')}</div>`:''}<button id="lim">Limpiar Filtros</button></div>`}
 function buscar(){document.querySelectorAll('.w').forEach(l=>l.hidden=!l.title.includes(q.toUpperCase()))}
@@ -162,7 +165,7 @@ function ficha(f){const i=f.indexOf('|'),k=f.slice(0,i),v=f.slice(i+1),Z=D.fact;
 function tooltips(){const d=document.createElement('div');d.id='tip';document.body.appendChild(d);
  document.addEventListener('mousemove',e=>{const r=e.target.closest?.('[data-f]'),h=r&&ficha(r.dataset.f);if(!h){d.classList.remove('on');return}if(d.dataset.k!=r.dataset.f){d.innerHTML=h;d.dataset.k=r.dataset.f}const w=d.offsetWidth,hh=d.offsetHeight;let x=e.clientX+16,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-16;if(y+hh>innerHeight-8)y=e.clientY-hh-16;d.style.left=Math.max(8,x)+'px';d.style.top=Math.max(8,y)+'px';d.classList.add('on')});
  document.addEventListener('mouseleave',()=>d.classList.remove('on'))}
-function portada(){const nav=['RESUMEN','VENTAS','CARTERA','RESGUARDOS','BUSCADOR'],X=[104,253,402,549,697],Wd=[158,157,156,157,158],
+function portada(){const nav=['RESUMEN','VENTAS','CARTERA','RESGUARDOS','BUSCADOR','MARGEN'],X=[104,253,402,549,697,845],Wd=[158,157,156,157,158,150],
  pts=Array.from({length:18},(_,i)=>`<i class="pt" style="left:${690+(i*97)%640}px;top:${160+(i*151)%560}px;animation-delay:${-(i%7)*1.3}s;animation-duration:${6+(i%5)*1.7}s"></i>`).join('');
  return `<svg class="a pan" viewBox="0 0 1344 756" style="left:0;top:0;width:1344px;height:756px"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3252f"/><stop offset=".5" stop-color="#a80f20"/><stop offset="1" stop-color="#52070f"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#ff6b6b" stop-opacity=".6"/><stop offset="1" stop-color="#ff6b6b" stop-opacity="0"/></radialGradient>
  <pattern id="cb" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M0 22H15M29 22H44M22 0V11M22 33V44" stroke="#fff" stroke-opacity=".08" fill="none"/><circle cx="22" cy="22" r="2" fill="#fff" fill-opacity=".12"/></pattern></defs>
@@ -190,7 +193,7 @@ function portada(){const nav=['RESUMEN','VENTAS','CARTERA','RESGUARDOS','BUSCADO
  <img class="a logo" src="${IMG.agua}" style="left:870px;top:332px;width:330px;height:330px;animation:flota2 4.5s ease-in-out infinite" alt="IMPERIUM SECURITY">`}
 function dibujar(){const P0=nueva?null:capturar();Chart.defaults.color=oscuro?'#d6d8de':'#666';Chart.defaults.borderColor=oscuro?'#3a3d48':'rgba(0,0,0,.1)';document.body.style.background=oscuro?'#0b0c10':'#e6e6e6';const nv=nueva;nueva=false;const top=$('#ws')?.scrollTop;charts.forEach(c=>c.destroy());charts=[];const el=$('#page');
  if(pagina=='PORTADA'){el.className='cover'+(nv?' nueva':'');el.innerHTML=portada();[...el.children].forEach((c,i)=>c.style.setProperty('--i',i));return}
- el.className=pagina+(oscuro?' dark':'')+(nv?' nueva':'');const g={},h=({RESUMEN,VENTAS,CARTERA,RESGUARDOS,BUSCADOR})[pagina](g);
+ el.className=pagina+(oscuro?' dark':'')+(nv?' nueva':'');const g={},h=({RESUMEN,VENTAS,CARTERA,RESGUARDOS,BUSCADOR,MARGEN})[pagina](g);
  el.innerHTML=`<img class="a agua" src="${IMG.agua}" alt="">`+`<div class="a bar" style="${at(14,14,1036,59)}"><div class="tit"><b>${TIT[pagina]}</b>ADMINISTRACIÓN</div>${img('casco',247,1,37,55,'PORTADA')}<nav>${PG.map(p=>`<button data-p="${p}" class="${p==pagina?'on':''}">${p}</button>`).join('')}</nav></div>`+img('logos',1061,17,260,90)+`<button class="a tema" data-tema="1" title="Cambiar tema">${oscuro?'☀':'☾'}</button><div class="a upd">Actualizado al ${D.upd}</div>`+panel()+h+img('pie',2,689,1342,67);
  g.f?.();[...el.children].forEach((c,i)=>c.style.setProperty('--i',i));el.querySelectorAll('.imp,.t10').forEach(x=>x.removeAttribute('title'));el.querySelectorAll('.kpi b').forEach(contar);if(P0)mover(P0);if($('#ws')){$('#ws').scrollTop=top||0;buscar()}}
 const mill=n=>'S/ '+(n/1e6).toFixed(2)+' M',okT=x=>!F.t.size||F.t.has(x.t);
@@ -252,6 +255,39 @@ function RESGUARDOS(g){const r=RM(),a=rF().filter(x=>x.k=='PAGO'),f=grp(a,x=>x.f
 function BUSCADOR(g){const r=RM(),a=rF().filter(x=>x.k=='PAGO'),f=grp(a,x=>x.f),fs=Object.keys(f).sort(),pw=grp(a,x=>x.w),O=Object.keys(pw).sort((x,y)=>pw[x]-pw[y]);
  g.f=()=>{charts.push(new Chart($('#g1'),{type:'doughnut',data:{datasets:[{data:[r.cum||0,1-(r.cum||0)],backgroundColor:['#18a34a','#ccc']}]},options:{maintainAspectRatio:false,animation:{duration:1400},rotation:-90,circumference:180,cutout:'68%',events:[]}}));gr('g2','bar',fs.map(fch),[{data:fs.map(d=>f[d]),backgroundColor:'#22252e'}],{f:n=>'S/ '+Math.round(n/1000)+' mil',click:i=>aplicar('p',fs[i].slice(0,7))})};
  return kR(r,4)+box(229,195,293,247,'Cumplimiento',cv('g1')+`<div class="pct">${P2(r.cum)}</div>`)+box(533,195,785,247,'Detalle por trabajador',tb(['Trabajador','Total pagado','RXH emitidos','Saldo pendiente','% Cumplimiento'],O.map(w=>{const t=r.pt[w]||0,x=r.rt[w];return[w,S2(pw[w]),x?S2(x):'',S2(t-(x||0)),x?P2(x/t):'']}),['Total',S2(r.pg),S2(r.rx),S2(r.sal),P2(r.cum)],i=>'w|'+O[i]))+box(229,456,937,227,'Total pagado por fecha de pago',cv('g2'))+flecha('guardias',1178,'PORTADA',150)}
+
+const sm=x=>x.s||+String(x.f).slice(5,7),MN=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const pl=v=>isFinite(v)?`<span class="pl ${v>=.65?'ok':v>=.5?'md':'mal'}">${Math.round(v*100)}%</span>`:'—';
+function MG(){const n0=v=>typeof v=='number'&&isFinite(v)?v:0,y=(D.mg&&D.mg.y)||D.maxA,dm=D.mg&&Array.isArray(D.mg.fa)?D.mg.fa:null,fa=Array.from({length:12},(_,i)=>dm?n0(dm[i]):0);
+ if(!dm)D.fact.filter(x=>x.a==y&&x.t=='RESGUARDO'&&x.m>=1&&x.m<=12).forEach(x=>fa[x.m-1]+=n0(x.i));
+ const ws=!!(F.w&&F.w.size),pm=+F.pm||0,co=Array(12).fill(0);
+ D.res.filter(x=>x.k=='PAGO'&&(!ws||F.w.has(x.w))).forEach(x=>{const m=sm(x);if(m>=1&&m<=12)co[m-1]+=n0(x.i)});
+ const vm=pm>=1&&pm<=12?[pm-1]:[...Array(12).keys()],tf=sum(vm,i=>fa[i]),tc=sum(vm,i=>co[i]);
+ return{y,fa,co,vm,tf,tc,mb:tf-tc,pc:tf>0?(tf-tc)/tf:NaN,ws,est:!dm}}
+function tendencia(m){const ok=m.vm.filter(i=>m.fa[i]>0),pc=i=>(m.fa[i]-m.co[i])/m.fa[i];if(!ok.length)return 'Sin datos de facturación para el período seleccionado.';
+ if(m.vm.length==1){const i=ok[0];return `${MN[i]}: facturación ${S2(m.fa[i])}, costo ${S2(m.co[i])}`+(m.ws?'. Costo filtrado por trabajador; el margen se calcula sobre el total del servicio.':`, margen bruto ${S2(m.fa[i]-m.co[i])} (${(pc(i)*100).toFixed(1)}%).`)}
+ let t='Picos de facturación en '+[...ok].sort((a,b)=>m.fa[b]-m.fa[a]).slice(0,2).map(i=>`${MN[i]} (${S2(m.fa[i])})`).join(' y ')+'.';
+ if(m.ws)return t+` Costo filtrado por ${F.w.size} trabajador(es); el margen solo se calcula sobre el total del servicio.`;
+ const low=ok.filter(i=>m.co[i]>0).sort((a,b)=>pc(a)-pc(b)).slice(0,2);
+ return t+(low.length?' Menor margen en '+low.map(i=>`${MN[i]} (${(pc(i)*100).toFixed(0)}%)`).join(' y ')+', por el mayor peso del costo sobre la facturación.':'')}
+function MARGEN(g){const m=MG(),vm=m.vm,c=v=>v?N(v):'-',H=['CONCEPTO',...vm.map(i=>MS[i].toUpperCase()),'TOTAL'],
+ rows=[['FACTURACIÓN',...vm.map(i=>c(m.fa[i])),c(m.tf)],['COSTO',...vm.map(i=>c(m.co[i])),c(m.tc)],
+  ['MARGEN BRUTO',...vm.map(i=>m.ws||!m.fa[i]?'—':c(m.fa[i]-m.co[i])),m.ws?'—':c(m.mb)],
+  ['% MARGEN',...vm.map(i=>m.ws||!m.fa[i]?'—':pl((m.fa[i]-m.co[i])/m.fa[i])),m.ws?'—':pl(m.pc)]];
+ g.f=()=>{const mx=Math.max(1,...vm.map(i=>m.fa[i])),pcs=vm.map(i=>!m.ws&&m.fa[i]>0?(m.fa[i]-m.co[i])/m.fa[i]*100:null);
+  charts.push(new Chart($('#g1'),{type:'bar',data:{labels:vm.map(i=>MS[i].toUpperCase()),datasets:[
+   {label:'Facturación',data:vm.map(i=>m.fa[i]||null),backgroundColor:KT('#22252e'),borderRadius:3,yAxisID:'y',order:2},
+   {label:'Costo',data:vm.map(i=>m.co[i]||null),backgroundColor:'#C8102E',borderRadius:3,yAxisID:'y',order:2},
+   {type:'line',label:'% Margen',data:pcs,borderColor:'#16A34A',backgroundColor:'#16A34A',yAxisID:'y1',tension:.3,pointRadius:4,spanGaps:true,order:1}]},
+   options:{maintainAspectRatio:false,animation:{duration:1400},devicePixelRatio:2,layout:{padding:{top:8}},
+    onClick:(e,l)=>{if(l.length){const i=vm[l[0].index];setTimeout(()=>aplicar('pm',i+1))}},onHover:(e,l)=>{e.native.target.style.cursor=l.length?'pointer':'default'},
+    plugins:{legend:{position:'bottom',labels:{boxWidth:8}},tooltip:{backgroundColor:'#17181c',cornerRadius:8,padding:10,callbacks:{label:t=>t.dataset.label+': '+(t.dataset.yAxisID=='y1'?t.parsed.y.toFixed(1)+'%':S2(t.parsed.y))}}},
+    scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{beginAtZero:true,max:Math.ceil(mx*1.7/50000)*50000,ticks:{font:{size:10},callback:v=>v.toLocaleString('en-US')}},y1:{display:false,min:-100,max:100}}},
+   plugins:[{id:'pct',afterDatasetsDraw(ch){const x=ch.ctx;x.save();x.font='bold 10px Segoe UI';x.textAlign='center';x.fillStyle='#16A34A';ch.getDatasetMeta(2).data.forEach((p,i)=>{if(pcs[i]!=null)x.fillText(Math.round(pcs[i])+'%',p.x,p.y-8)});x.restore()}}]}))};
+ return kpi(229,267,'Facturación Total Resguardo',S2(m.tf))+kpi(507,267,'Costo Total Resguardo'+(m.ws?' (filtrado)':''),S2(m.tc))+kpi(785,267,'Margen Bruto Total',m.ws?'—':S2(m.mb),'verde')+kpi(1063,267,'% Margen Promedio',m.ws?'—':(m.pc*100).toFixed(1)+'%','verde')
+  +box(229,193,1101,148,`Servicios de Resguardo ${m.y} - Resumen mensual${m.est?' (facturación estimada desde facturas)':''}`,tb(H,rows).replace('<table>','<table class="mgt">'))
+  +box(229,349,1101,70,'Resumen de Tendencia Mensual',`<div class="ten">${tendencia(m)}</div>`)
+  +box(229,427,1101,252,'Facturación vs. Costo y % de margen',cv('g1'))}
 function ajustar(){const s=Math.min(innerWidth/1344,innerHeight/756);$('#page').style.transform=`translate(${(innerWidth-1344*s)/2}px,${(innerHeight-756*s)/2}px) scale(${s})`}
 function aplicar(k,v){v=String(v);if(k=='t'||k=='w'||k=='g'){const s=F[k];F[k]=(s.size==1&&s.has(v))?new Set():new Set([v])}else F[k]=String(F[k])==v?'':v;dibujar()}
 function ir(p){pagina=p;nueva=true;q='';dibujar()}
@@ -259,6 +295,6 @@ function iniciar(){{const mo={};D.fact.forEach(x=>{if(x.t&&x.t!='SIN CLASIFICAR'
  const P=$('#page');P.onclick=e=>{const r=e.target.closest('[data-f]');if(r){const f=r.dataset.f,i=f.indexOf('|');aplicar(f.slice(0,i),f.slice(i+1));return}if(e.target.dataset.tema){oscuro=!oscuro;try{localStorage.setItem('imp-tema',oscuro?'dark':'light')}catch(_){}dibujar();return}if(e.target.dataset.p)ir(e.target.dataset.p);if(e.target.id=='lim'){F=limpio();q='';dibujar()}};
  P.onchange=e=>{const t=e.target;if(t.dataset.s)F[t.dataset.s][t.checked?'add':'delete'](t.value);else if(t.type=='checkbox')F.w[t.checked?'add':'delete'](t.value);else if(t.dataset.k)F[t.dataset.k]=t.value;else return;dibujar()};
  P.oninput=e=>{if(e.target.id=='q'){q=e.target.value;buscar()}};
- document.onkeydown=e=>{if(e.target.matches('input,select'))return;const o=['PORTADA',...PG],i=o.indexOf(pagina);if(e.key=='ArrowRight'&&i<5)ir(o[i+1]);if(e.key=='ArrowLeft'&&i>0)ir(o[i-1]);if(e.key=='f')document.documentElement.requestFullscreen()};
+ document.onkeydown=e=>{if(e.target.matches('input,select'))return;const o=['PORTADA',...PG],i=o.indexOf(pagina);if(e.key=='ArrowRight'&&i<PG.length)ir(o[i+1]);if(e.key=='ArrowLeft'&&i>0)ir(o[i-1]);if(e.key=='f')document.documentElement.requestFullscreen()};
  tooltips();addEventListener('resize',ajustar);ajustar();ir('PORTADA')}
 </script></body></html>
