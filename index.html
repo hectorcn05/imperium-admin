@@ -263,8 +263,8 @@ function MG(){const n0=v=>typeof v=='number'&&isFinite(v)?v:0,y=(D.mg&&D.mg.y)||
  const ws=!!(F.w&&F.w.size),pm=+F.pm||0,co=Array(12).fill(0);
  D.res.filter(x=>x.k=='PAGO'&&(!ws||F.w.has(x.w))).forEach(x=>{const m=sm(x);if(m>=1&&m<=12)co[m-1]+=n0(x.i)});
  const vm=pm>=1&&pm<=12?[pm-1]:[...Array(12).keys()],tf=sum(vm,i=>fa[i]),tc=sum(vm,i=>co[i]);
- return{y,fa,co,vm,tf,tc,mb:tf-tc,pc:tf>0?(tf-tc)/tf:NaN,ws,est:!dm}}
-function tendencia(m){const ok=m.vm.filter(i=>m.fa[i]>0),pc=i=>(m.fa[i]-m.co[i])/m.fa[i];if(!ok.length)return 'Sin datos de facturación para el período seleccionado.';
+ return{y,fa,co,vm,tf,tc,mb:tf-tc,pc:tf>0?(tf-tc)/tf:NaN,ws,est:!dm,sin:!D.res.some(x=>x.k=='PAGO')}}
+function tendencia(m){if(m.sin)return '⚠ Este data.enc no trae los pagos a resguardos (costo). Abre la versión nueva de actualizar.html (dice «versión 2 Excel»), carga el KAME y el Excel de RECIBOS X HONORARIOS y sube el nuevo data.enc.';const ok=m.vm.filter(i=>m.fa[i]>0),pc=i=>(m.fa[i]-m.co[i])/m.fa[i];if(!ok.length)return 'Sin datos de facturación para el período seleccionado.';
  if(m.vm.length==1){const i=ok[0];return `${MN[i]}: facturación ${S2(m.fa[i])}, costo ${S2(m.co[i])}`+(m.ws?'. Costo filtrado por trabajador; el margen se calcula sobre el total del servicio.':`, margen bruto ${S2(m.fa[i]-m.co[i])} (${(pc(i)*100).toFixed(1)}%).`)}
  let t='Picos de facturación en '+[...ok].sort((a,b)=>m.fa[b]-m.fa[a]).slice(0,2).map(i=>`${MN[i]} (${S2(m.fa[i])})`).join(' y ')+'.';
  if(m.ws)return t+` Costo filtrado por ${F.w.size} trabajador(es); el margen solo se calcula sobre el total del servicio.`;
@@ -272,9 +272,9 @@ function tendencia(m){const ok=m.vm.filter(i=>m.fa[i]>0),pc=i=>(m.fa[i]-m.co[i])
  return t+(low.length?' Menor margen en '+low.map(i=>`${MN[i]} (${(pc(i)*100).toFixed(0)}%)`).join(' y ')+', por el mayor peso del costo sobre la facturación.':'')}
 function MARGEN(g){const m=MG(),vm=m.vm,c=v=>v?N(v):'-',H=['CONCEPTO',...vm.map(i=>MS[i].toUpperCase()),'TOTAL'],
  rows=[['FACTURACIÓN',...vm.map(i=>c(m.fa[i])),c(m.tf)],['COSTO',...vm.map(i=>c(m.co[i])),c(m.tc)],
-  ['MARGEN BRUTO',...vm.map(i=>m.ws||!m.fa[i]?'—':c(m.fa[i]-m.co[i])),m.ws?'—':c(m.mb)],
-  ['% MARGEN',...vm.map(i=>m.ws||!m.fa[i]?'—':pl((m.fa[i]-m.co[i])/m.fa[i])),m.ws?'—':pl(m.pc)]];
- g.f=()=>{const mx=Math.max(1,...vm.map(i=>m.fa[i])),pcs=vm.map(i=>!m.ws&&m.fa[i]>0?(m.fa[i]-m.co[i])/m.fa[i]*100:null);
+  ['MARGEN BRUTO',...vm.map(i=>m.ws||m.sin||!m.fa[i]?'—':c(m.fa[i]-m.co[i])),m.ws||m.sin?'—':c(m.mb)],
+  ['% MARGEN',...vm.map(i=>m.ws||m.sin||!m.fa[i]?'—':pl((m.fa[i]-m.co[i])/m.fa[i])),m.ws||m.sin?'—':pl(m.pc)]];
+ g.f=()=>{const mx=Math.max(1,...vm.map(i=>m.fa[i])),pcs=vm.map(i=>!m.ws&&!m.sin&&m.fa[i]>0?(m.fa[i]-m.co[i])/m.fa[i]*100:null);
   charts.push(new Chart($('#g1'),{type:'bar',data:{labels:vm.map(i=>MS[i].toUpperCase()),datasets:[
    {label:'Facturación',data:vm.map(i=>m.fa[i]||null),backgroundColor:KT('#22252e'),borderRadius:3,yAxisID:'y',order:2},
    {label:'Costo',data:vm.map(i=>m.co[i]||null),backgroundColor:'#C8102E',borderRadius:3,yAxisID:'y',order:2},
@@ -284,7 +284,7 @@ function MARGEN(g){const m=MG(),vm=m.vm,c=v=>v?N(v):'-',H=['CONCEPTO',...vm.map(
     plugins:{legend:{position:'bottom',labels:{boxWidth:8}},tooltip:{backgroundColor:'#17181c',cornerRadius:8,padding:10,callbacks:{label:t=>t.dataset.label+': '+(t.dataset.yAxisID=='y1'?t.parsed.y.toFixed(1)+'%':S2(t.parsed.y))}}},
     scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{beginAtZero:true,max:Math.ceil(mx*1.7/50000)*50000,ticks:{font:{size:10},callback:v=>v.toLocaleString('en-US')}},y1:{display:false,min:-100,max:100}}},
    plugins:[{id:'pct',afterDatasetsDraw(ch){const x=ch.ctx;x.save();x.font='bold 10px Segoe UI';x.textAlign='center';x.fillStyle='#16A34A';ch.getDatasetMeta(2).data.forEach((p,i)=>{if(pcs[i]!=null)x.fillText(Math.round(pcs[i])+'%',p.x,p.y-8)});x.restore()}}]}))};
- return kpi(229,267,'Facturación Total Resguardo',S2(m.tf))+kpi(507,267,'Costo Total Resguardo'+(m.ws?' (filtrado)':''),S2(m.tc))+kpi(785,267,'Margen Bruto Total',m.ws?'—':S2(m.mb),'verde')+kpi(1063,267,'% Margen Promedio',m.ws?'—':(m.pc*100).toFixed(1)+'%','verde')
+ return kpi(229,267,'Facturación Total Resguardo',S2(m.tf))+kpi(507,267,'Costo Total Resguardo'+(m.ws?' (filtrado)':''),m.sin?'—':S2(m.tc))+kpi(785,267,'Margen Bruto Total',m.ws||m.sin?'—':S2(m.mb),'verde')+kpi(1063,267,'% Margen Promedio',m.ws||m.sin?'—':(m.pc*100).toFixed(1)+'%','verde')
   +box(229,193,1101,148,`Servicios de Resguardo ${m.y} - Resumen mensual${m.est?' (facturación estimada desde facturas)':''}`,tb(H,rows).replace('<table>','<table class="mgt">'))
   +box(229,349,1101,70,'Resumen de Tendencia Mensual',`<div class="ten">${tendencia(m)}</div>`)
   +box(229,427,1101,252,'Facturación vs. Costo y % de margen',cv('g1'))}
