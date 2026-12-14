@@ -129,7 +129,7 @@ function ytd(a,y,lim){return sum(D.fact.filter(x=>x.a==y&&x.f&&x.f<=lim&&(!F.c||
 const rF=()=>D.res.filter(x=>(!F.w.size||F.w.has(x.w))&&(!F.p||x.f.slice(0,7)==F.p));
 function RM(){const a=rF(),all=a,pg=sum(a.filter(x=>x.k=='PAGO')),rx=sum(all.filter(x=>x.k=='RXH')),sal=sum(all.filter(x=>x.k=='PAGO'))-rx,
  pt=grp(all.filter(x=>x.k=='PAGO'),x=>x.w),rt=grp(all.filter(x=>x.k=='RXH'),x=>x.w);return{pg,rx,sal,cum:rx/(rx+sal),n:Object.keys(pt).filter(w=>pt[w]-(rt[w]||0)>.005).length,pt,rt}}
-const PG=['RESUMEN','VENTAS','CARTERA','RESGUARDOS','BUSCADOR','MARGEN'],TIT={RESUMEN:'RESUMEN',VENTAS:'VENTAS',CARTERA:'CARTERA',RESGUARDOS:'PAGOS A RESGUARDOS',BUSCADOR:'BUSCADOR DE PAGOS',MARGEN:'MARGEN DE RESGUARDOS'};
+const PG=['RESUMEN','VENTAS','CARTERA','MARGEN','RESGUARDOS','BUSCADOR'],TIT={RESUMEN:'RESUMEN',VENTAS:'VENTAS',CARTERA:'CARTERA',RESGUARDOS:'PAGOS A RESGUARDOS',BUSCADOR:'BUSCADOR DE PAGOS',MARGEN:'MARGEN DE RESGUARDOS'};
 const mil=n=>'S/ '+(n/1000).toFixed(2)+' mil',S2=n=>'S/ '+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),N=n=>n?S2(n).slice(3):'',P2=n=>isFinite(n)?(n*100).toFixed(2)+'%':'',fch=d=>`${+d.slice(8)}/${d.slice(5,7)}/${d.slice(2,4)}`;
 let q='';
 const at=(x,y,w,h)=>`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
@@ -147,8 +147,8 @@ const ETQ={a:'Año',ar:'Año',t:'Tipo Servicio',m:'Mes',c:'Cliente',g:'Antigüed
 const SL={RESUMEN:['ar','m','c','t'],VENTAS:['a','m','c','t'],CARTERA:['a','c','g'],RESGUARDOS:['p'],BUSCADOR:['p'],MARGEN:['pm']};
 function opciones(k){const f=D.fact;if(k=='ar')k='a';return{a:uniq(f.map(x=>x.a)).map(x=>[x,x]),m:MS.map((x,i)=>[i+1,x]),c:uniq(f.map(x=>x.c)).map(x=>[x,x]),t:uniq(f.map(x=>x.t)).map(x=>[x,x]),g:TR.map((x,i)=>[i,x]),p:uniq(D.res.map(x=>x.f.slice(0,7))).map(x=>[x,MS[+x.slice(5)-1]+' '+x.slice(0,4)]),pm:[...new Set(D.res.map(sm).filter(m=>m>=1&&m<=12))].sort((a,b)=>a-b).map(m=>[m,MS[m-1]])}[k]}
 const limpio=()=>({a:String(D.maxA),ar:'',m:'',c:'',t:new Set(),g:new Set(),w:new Set(),p:'',pm:''});
-function panel(){const res=pagina=='RESGUARDOS'||pagina=='BUSCADOR'||pagina=='MARGEN';
- return`<div class="a card panel" style="${at(14,110,203,({CARTERA:345,RESUMEN:414,VENTAS:398})[pagina]||569)}"><h2>PANEL DE CONTROL</h2>${SL[pagina].map(k=>k=='t'||k=='g'?`<label>${ETQ[k]}:</label>`+lista(k,opciones(k)):`<label>${ETQ[k]}:</label><select data-k="${k}"><option value="">Todas</option>${opciones(k).map(([v,t])=>`<option value="${v}"${String(F[k])==String(v)?' selected':''}>${t}</option>`).join('')}</select>`).join('')}
+function panel(){const res=pagina=='RESGUARDOS'||pagina=='BUSCADOR';
+ return`<div class="a card panel" style="${at(14,110,203,({CARTERA:345,RESUMEN:414,VENTAS:398,MARGEN:170})[pagina]||569)}"><h2>PANEL DE CONTROL</h2>${SL[pagina].map(k=>k=='t'||k=='g'?`<label>${ETQ[k]}:</label>`+lista(k,opciones(k)):`<label>${ETQ[k]}:</label><select data-k="${k}"><option value="">Todas</option>${opciones(k).map(([v,t])=>`<option value="${v}"${String(F[k])==String(v)?' selected':''}>${t}</option>`).join('')}</select>`).join('')}
  ${res?`<label>Trabajador:</label><input id="q" placeholder="Buscar" value="${q}"><div id="ws">${uniq(D.res.map(x=>x.w)).map(w=>`<label class="w" title="${w}"><input type="checkbox" value="${w}"${F.w.has(w)?' checked':''}>${w}</label>`).join('')}</div>`:''}<button id="lim">Limpiar Filtros</button></div>`}
 function buscar(){document.querySelectorAll('.w').forEach(l=>l.hidden=!l.title.includes(q.toUpperCase()))}
 let oscuro=false,nueva=false;try{oscuro=localStorage.getItem('imp-tema')=='dark'}catch(_){}
@@ -165,7 +165,7 @@ function ficha(f){const i=f.indexOf('|'),k=f.slice(0,i),v=f.slice(i+1),Z=D.fact;
 function tooltips(){const d=document.createElement('div');d.id='tip';document.body.appendChild(d);
  document.addEventListener('mousemove',e=>{const r=e.target.closest?.('[data-f]'),h=r&&ficha(r.dataset.f);if(!h){d.classList.remove('on');return}if(d.dataset.k!=r.dataset.f){d.innerHTML=h;d.dataset.k=r.dataset.f}const w=d.offsetWidth,hh=d.offsetHeight;let x=e.clientX+16,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-16;if(y+hh>innerHeight-8)y=e.clientY-hh-16;d.style.left=Math.max(8,x)+'px';d.style.top=Math.max(8,y)+'px';d.classList.add('on')});
  document.addEventListener('mouseleave',()=>d.classList.remove('on'))}
-function portada(){const nav=['RESUMEN','VENTAS','CARTERA','RESGUARDOS','BUSCADOR','MARGEN'],X=[104,253,402,549,697,845],Wd=[158,157,156,157,158,150],
+function portada(){const nav=['RESUMEN','VENTAS','CARTERA','MARGEN','RESGUARDOS','BUSCADOR'],X=[104,253,402,549,697,845],Wd=[158,157,156,150,157,158],
  pts=Array.from({length:18},(_,i)=>`<i class="pt" style="left:${690+(i*97)%640}px;top:${160+(i*151)%560}px;animation-delay:${-(i%7)*1.3}s;animation-duration:${6+(i%5)*1.7}s"></i>`).join('');
  return `<svg class="a pan" viewBox="0 0 1344 756" style="left:0;top:0;width:1344px;height:756px"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3252f"/><stop offset=".5" stop-color="#a80f20"/><stop offset="1" stop-color="#52070f"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#ff6b6b" stop-opacity=".6"/><stop offset="1" stop-color="#ff6b6b" stop-opacity="0"/></radialGradient>
  <pattern id="cb" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M0 22H15M29 22H44M22 0V11M22 33V44" stroke="#fff" stroke-opacity=".08" fill="none"/><circle cx="22" cy="22" r="2" fill="#fff" fill-opacity=".12"/></pattern></defs>
@@ -249,7 +249,7 @@ function CARTERA(g){const c=corte(),a=fF().filter(x=>x.e=='PENDIENTE'),v=a.filte
  return kpi(229,208,'Por cobrar al corte',S2(c.por))+kpi(446,208,'Vigente',S2(c.vig))+kpi(663,208,'Vencido al corte',S2(c.ven),'rojo')+kpi(893,208,'% Vencido al corte',(c.pct*100).toFixed(1)+'%','rojo')+kpi(1113,217,'Atraso prom. (días)',(v.length?sum(v,x=>x.d)/v.length:0).toFixed(2))
  +box(229,202,646,236,'Facturas vencidas por antigüedad',tb(['Cliente',...ti.map(i=>TR[i]),'Total'],cs.map(k=>[k,...ti.map(i=>s(x=>x.c==k&&tramo(x)==i)),s(x=>x.c==k&&x.d>0)]),['Total',...ti.map(i=>s(x=>tramo(x)==i)),s(x=>x.d>0)],i=>'c|'+cs[i]))
  +box(884,202,435,413,'Pendiente por cobrar por cliente',tb(['Cliente',...ys,'Total'],cl.map(([k,t])=>[k,...ys.map(y=>s(x=>x.c==k&&x.a==y)),N(t)]),['Total',...ys.map(y=>s(x=>x.a==y)),N(sum(a))],i=>'c|'+cl[i][0]))
- +box(229,446,342,233,'Análisis 50+ Días: Cine Star vs. Woden',an50html())+box(579,446,290,233,'Vigente vs. Vencido',cv('g1'))+box(14,465,203,214,'Top 10 clientes por deuda',cl.slice(0,10).map(([k,v])=>`<div class="t10 clk" data-f="c|${Q(k)}" title="${k}: S/ ${Math.round(v).toLocaleString('en-US')}"><span>${k}</span><i><u style="width:${Math.max(2,v/cl[0][1]*100)}%"></u></i><b>${Math.round(v/1000)} mil</b></div>`).join(''))+img('iconosC',888,620,265,62)+flecha('dedo',1156,'RESGUARDOS',166)}
+ +box(229,446,342,233,'Análisis 50+ Días: Cine Star vs. Woden',an50html())+box(579,446,290,233,'Vigente vs. Vencido',cv('g1'))+box(14,465,203,214,'Top 10 clientes por deuda',cl.slice(0,10).map(([k,v])=>`<div class="t10 clk" data-f="c|${Q(k)}" title="${k}: S/ ${Math.round(v).toLocaleString('en-US')}"><span>${k}</span><i><u style="width:${Math.max(2,v/cl[0][1]*100)}%"></u></i><b>${Math.round(v/1000)} mil</b></div>`).join(''))+img('iconosC',888,620,265,62)+flecha('dedo',1156,'MARGEN',166)}
 const kR=(r,w)=>[['Total pagado',mil(r.pg)],['RXH emitidos',mil(r.rx)],['Saldo pendiente',mil(r.sal),'rojo'],['% Cumplimiento',P2(r.cum),'verde'],['Con saldo pendiente',r.n]].slice(0,w).map((k,i)=>kpi(229+i*(w==5?222:278),w==5?213:268,...k)).join('');
 const DENSO=16;
 function barrasFecha(id,fs,f){const dn=fs.length>DENSO,v=fs.map(d=>f[d]),set={data:v,backgroundColor:'#22252e'},pk=new Set();
@@ -266,7 +266,7 @@ const sm=x=>x.s||+String(x.f).slice(5,7),MN=['Enero','Febrero','Marzo','Abril','
 const pl=v=>isFinite(v)?`<span class="pl ${v>=.65?'ok':v>=.5?'md':'mal'}">${Math.round(v*100)}%</span>`:'—';
 function MG(){const n0=v=>typeof v=='number'&&isFinite(v)?v:0,y=(D.mg&&D.mg.y)||D.maxA,dm=D.mg&&Array.isArray(D.mg.fa)?D.mg.fa:null,fa=Array.from({length:12},(_,i)=>dm?n0(dm[i]):0);
  if(!dm)D.fact.filter(x=>x.a==y&&x.t=='RESGUARDO'&&x.m>=1&&x.m<=12).forEach(x=>fa[x.m-1]+=n0(x.i));
- const ws=!!(F.w&&F.w.size),pm=+F.pm||0,co=Array(12).fill(0);
+ const ws=false,pm=+F.pm||0,co=Array(12).fill(0);
  D.res.filter(x=>x.k=='PAGO'&&(!ws||F.w.has(x.w))).forEach(x=>{const m=sm(x);if(m>=1&&m<=12)co[m-1]+=n0(x.i)});
  const vm=pm>=1&&pm<=12?[pm-1]:[...Array(12).keys()],tf=sum(vm,i=>fa[i]),tc=sum(vm,i=>co[i]);
  return{y,fa,co,vm,tf,tc,mb:tf-tc,pc:tf>0?(tf-tc)/tf:NaN,ws,est:!dm,sin:!D.res.some(x=>x.k=='PAGO')}}
@@ -276,11 +276,11 @@ function tendencia(m){if(m.sin)return '⚠ Este data.enc no trae los pagos a res
  if(m.ws)return t+` Costo filtrado por ${F.w.size} trabajador(es); el margen solo se calcula sobre el total del servicio.`;
  const low=ok.filter(i=>m.co[i]>0).sort((a,b)=>pc(a)-pc(b)).slice(0,2);
  return t+(low.length?' Menor margen en '+low.map(i=>`${MN[i]} (${(pc(i)*100).toFixed(0)}%)`).join(' y ')+', por el mayor peso del costo sobre la facturación.':'')}
-function MARGEN(g){const m=MG(),vm=m.vm,c=v=>v?N(v):'-',H=['CONCEPTO',...vm.map(i=>MS[i].toUpperCase()),'TOTAL'],
+function MARGEN(g){const m=MG(),vm=m.vm,ok2=!m.sin&&m.tf>0&&m.tc>0&&m.mb>0,mm=v=>(v/1e6).toFixed(2)+' M',c=v=>v?N(v):'-',H=['CONCEPTO',...vm.map(i=>MS[i].toUpperCase()),'TOTAL'],
  rows=[['FACTURACIÓN',...vm.map(i=>c(m.fa[i])),c(m.tf)],['COSTO',...vm.map(i=>c(m.co[i])),c(m.tc)],
   ['MARGEN BRUTO',...vm.map(i=>m.ws||m.sin||!m.fa[i]?'—':c(m.fa[i]-m.co[i])),m.ws||m.sin?'—':c(m.mb)],
   ['% MARGEN',...vm.map(i=>m.ws||m.sin||!m.fa[i]?'—':pl((m.fa[i]-m.co[i])/m.fa[i])),m.ws||m.sin?'—':pl(m.pc)]];
- g.f=()=>{const mx=Math.max(1,...vm.map(i=>m.fa[i])),pcs=vm.map(i=>!m.ws&&!m.sin&&m.fa[i]>0?(m.fa[i]-m.co[i])/m.fa[i]*100:null);
+ g.f=()=>{if(ok2)dona('g2',['Costo','Margen bruto'],[m.tc,m.mb],(m.pc*100).toFixed(1)+'%',{plugins:{legend:{position:'bottom',labels:{boxWidth:8,font:{size:10}}}}});const mx=Math.max(1,...vm.map(i=>m.fa[i])),pcs=vm.map(i=>!m.ws&&!m.sin&&m.fa[i]>0?(m.fa[i]-m.co[i])/m.fa[i]*100:null);
   charts.push(new Chart($('#g1'),{type:'bar',data:{labels:vm.map(i=>MS[i].toUpperCase()),datasets:[
    {label:'Facturación',data:vm.map(i=>m.fa[i]||null),backgroundColor:KT('#22252e'),borderRadius:3,yAxisID:'y',order:2},
    {label:'Costo',data:vm.map(i=>m.co[i]||null),backgroundColor:'#C8102E',borderRadius:3,yAxisID:'y',order:2},
@@ -293,7 +293,8 @@ function MARGEN(g){const m=MG(),vm=m.vm,c=v=>v?N(v):'-',H=['CONCEPTO',...vm.map(
  return kpi(229,267,'Facturación Total Resguardo',S2(m.tf))+kpi(507,267,'Costo Total Resguardo'+(m.ws?' (filtrado)':''),m.sin?'—':S2(m.tc))+kpi(785,267,'Margen Bruto Total',m.ws||m.sin?'—':S2(m.mb),'verde')+kpi(1063,267,'% Margen Promedio',m.ws||m.sin?'—':(m.pc*100).toFixed(1)+'%','verde')
   +box(229,193,1101,148,`Servicios de Resguardo ${m.y} - Resumen mensual${m.est?' (facturación estimada desde facturas)':''}`,tb(H,rows).replace('<table>','<table class="mgt">'))
   +box(229,349,1101,70,'Resumen de Tendencia Mensual',`<div class="ten">${tendencia(m)}</div>`)
-  +box(229,427,1101,252,'Facturación vs. Costo y % de margen',cv('g1'))}
+  +box(229,427,1101,252,'Facturación vs. Costo y % de margen',cv('g1'))
+  +box(14,288,203,391,'Costo vs. Margen',ok2?`<div style="position:relative;height:215px"><canvas id="g2"></canvas></div><div class="imp"><span>Costo</span><i><u class="baja" style="width:${(m.tc/m.tf*50).toFixed(1)}%"></u></i><b class="rojo">${mm(m.tc)}</b></div><div class="imp"><span>Margen</span><i><u class="sube" style="width:${(m.mb/m.tf*50).toFixed(1)}%"></u></i><b class="verde">${mm(m.mb)}</b></div><div class="imp tot"><span>Facturación</span><i></i><b>${mm(m.tf)}</b></div>`:'<div class="ten">Sin costos registrados para este período.</div>')}
 function ajustar(){const s=Math.min(innerWidth/1344,innerHeight/756);$('#page').style.transform=`translate(${(innerWidth-1344*s)/2}px,${(innerHeight-756*s)/2}px) scale(${s})`}
 function aplicar(k,v){v=String(v);if(k=='t'||k=='w'||k=='g'){const s=F[k];F[k]=(s.size==1&&s.has(v))?new Set():new Set([v])}else F[k]=String(F[k])==v?'':v;dibujar()}
 function ir(p){pagina=p;nueva=true;q='';dibujar()}
