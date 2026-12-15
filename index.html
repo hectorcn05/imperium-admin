@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#C8102E"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IMPERIUM"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#C8102E"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IMPERIUM"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 <title>IMPERIUM · Administración</title><meta name="robots" content="noindex,nofollow">
 <style>:root{--r:#C8102E;--d:#8B0000;--k:#1F1F1F;--g:#7F7F7F;--bg:#f4f4f4;--c:#fff;--y:#F2B705;--ok:#4E8F3A}
 *{box-sizing:border-box}body{margin:0;font:14px/1.4 Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--k)}
@@ -141,6 +141,10 @@ body.mv #page.cover .wl,body.mv #page.cover .wn,body.mv #page.cover .wa{text-ali
 body.mv #page.cover .wn{font-size:24px!important}
 body.mv #page.cover .st{flex:1 1 100%}
 body.mv #page.cover .cvb{height:58px!important;width:100%!important;font-size:16px;border-radius:30px}
+#rotb{display:none;position:fixed;right:12px;bottom:12px;z-index:30;border:0;border-radius:22px;padding:10px 16px;background:#C8102E;color:#fff;font:600 13px 'Segoe UI',Arial;box-shadow:0 3px 12px #0006}
+body.port #rotb{display:block}
+body.rot{overflow:hidden}
+html{overflow-x:hidden}
 </style></head><body>
 <div id="lock"><form id="f"><img src="logo.png" alt=""><h3 style="margin-top:10px">IMPERIUM · Administración</h3>
 <input id="pw" type="password" placeholder="Clave de acceso" autofocus><label style="font-size:12px"><input id="rec" type="checkbox" style="width:auto;margin:0 5px 0 0" checked>Recordar en este equipo</label>
@@ -340,7 +344,16 @@ function MARGEN(g){const m=MG(),vm=m.vm,ok2=!m.sin&&m.tf>0&&m.tc>0&&m.mb>0,mm=v=
   +box(229,349,1101,70,'Resumen de Tendencia Mensual',`<div class="ten">${tendencia(m)}</div>`)
   +box(229,427,1101,252,'Facturación vs. Costo y % de margen',cv('g1'))
   +box(14,288,203,391,'Costo vs. Margen',ok2?`<div style="position:relative;height:215px"><canvas id="g2"></canvas></div><div class="imp"><span>Costo</span><i><u class="baja" style="width:${(m.tc/m.tf*50).toFixed(1)}%"></u></i><b class="rojo">${mm(m.tc)}</b></div><div class="imp"><span>Margen</span><i><u class="sube" style="width:${(m.mb/m.tf*50).toFixed(1)}%"></u></i><b class="verde">${mm(m.mb)}</b></div><div class="imp tot"><span>Facturación</span><i></i><b>${mm(m.tf)}</b></div>`:'<div class="ten">Sin costos registrados para este período.</div>')}
-function ajustar(){const mv=innerWidth<=820&&innerHeight>innerWidth,cam=mv!=document.body.classList.contains('mv');document.body.classList.toggle('mv',mv);const pg=$('#page');if(mv){pg.style.transform='none'}else{const s=Math.min(innerWidth/1344,innerHeight/756);pg.style.transform=`translate(${(innerWidth-1344*s)/2}px,${(innerHeight-756*s)/2}px) scale(${s})`}if(cam&&typeof D!=='undefined'&&D){try{dibujar()}catch(e){}}}
+function ajustar(){const B=document.body,port=(innerWidth<=820||matchMedia('(pointer:coarse)').matches)&&matchMedia('(orientation:portrait)').matches;let r=false;try{r=localStorage.getItem('imp-rot')=='1'}catch(e){}
+ const rot=port&&r,mv=port&&!r,cam=mv!=B.classList.contains('mv')||rot!=B.classList.contains('rot');
+ B.classList.toggle('mv',mv);B.classList.toggle('rot',rot);B.classList.toggle('port',port);
+ const pg=$('#page');
+ if(mv)pg.style.transform='none';
+ else if(rot){const W=innerWidth,H=innerHeight,s=Math.min(H/1344,W/756);pg.style.transform=`translate(${(W+756*s)/2}px,${(H-1344*s)/2}px) rotate(90deg) scale(${s})`}
+ else{const s=Math.min(innerWidth/1344,innerHeight/756);pg.style.transform=`translate(${(innerWidth-1344*s)/2}px,${(innerHeight-756*s)/2}px) scale(${s})`}
+ let b=$('#rotb');if(!b){b=document.createElement('button');b.id='rotb';b.onclick=()=>{let v='1';try{v=localStorage.getItem('imp-rot')=='1'?'0':'1';localStorage.setItem('imp-rot',v)}catch(e){}ajustar()};B.appendChild(b)}
+ b.textContent=rot?'↻ Vista vertical':'↻ Vista horizontal';
+ if(cam&&typeof D!=='undefined'&&D){try{dibujar()}catch(e){}}}
 addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.mv .panel h2'))document.body.classList.toggle('fo')});
 function aplicar(k,v){v=String(v);if(k=='t'||k=='w'||k=='g'){const s=F[k];F[k]=(s.size==1&&s.has(v))?new Set():new Set([v])}else F[k]=String(F[k])==v?'':v;dibujar()}
 function ir(p){pagina=p;nueva=true;q='';dibujar()}
