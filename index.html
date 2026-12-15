@@ -96,6 +96,51 @@ table{font-size:10.5px}td{padding:2px 5px}th{padding:4px 5px}.imp{height:17px}
 .pl{display:inline-block;min-width:34px;text-align:center;padding:1px 7px;border-radius:10px;font-weight:700}
 .pl.ok{background:#DCFCE7;color:#166534}.pl.md{background:#FEF3C7;color:#92400E}.pl.mal{background:#FEE2E2;color:#B91C1C}
 .ten{font-size:11px;line-height:1.4}.mgt td:first-child,.mgt th:first-child{text-align:left;font-weight:700}
+
+/* ===== VERSIÓN VERTICAL (teléfono) ===== */
+body.mv{overflow-x:hidden;-webkit-text-size-adjust:100%}
+body.mv #page{position:relative!important;left:auto!important;top:auto!important;width:100%!important;height:auto!important;min-height:100vh;overflow:visible!important;transform:none!important;display:flex;flex-wrap:wrap;gap:10px;padding:10px 10px 28px;align-content:flex-start}
+body.mv #page>.a{position:static!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:auto!important;height:auto!important;flex:1 1 100%;margin:0!important;animation:none!important}
+body.mv #page>img.a,body.mv #page .bar img,body.mv #page>svg.a{display:none}
+body.mv #page>.a{min-width:0;max-width:100%;box-sizing:border-box}body.mv #page .bar{overflow:hidden}
+body.mv select,body.mv input{font-size:16px}
+/* hojas */
+body.mv #page:not(.cover) .bar{order:0;padding:0 0 4px}
+body.mv #page:not(.cover) .tit{position:static;width:auto;padding:8px 0 4px}
+body.mv #page:not(.cover) nav{position:static;display:flex;overflow-x:auto;gap:4px;padding:0 6px}
+body.mv #page:not(.cover) nav button{flex:0 0 auto;height:40px;padding:0 14px;border-radius:8px;font-size:13px}
+body.mv #page:not(.cover) .tema{order:1;flex:0 0 40px!important;width:40px!important;height:40px!important}
+body.mv #page:not(.cover) .upd{order:1;flex:1 1 0!important;align-self:center;font-size:12px}
+body.mv #page:not(.cover) .panel{order:2;max-height:38px;overflow:hidden;padding-bottom:0}
+body.mv.fo #page:not(.cover) .panel{max-height:none}
+body.mv #page:not(.cover) .panel h2{cursor:pointer;font-size:15px}
+body.mv #page:not(.cover) .panel h2::after{content:' ▾';font-size:13px}
+body.mv.fo #page:not(.cover) .panel h2::after{content:' ▴'}
+body.mv #page:not(.cover) .panel .chk,body.mv #page:not(.cover) .panel #ws{max-height:130px}
+body.mv #page:not(.cover) .kpi{order:3;flex:1 1 calc(50% - 5px)!important;min-width:140px;padding:8px 10px}
+body.mv #page:not(.cover) .kpi small{font-size:12px}
+body.mv #page:not(.cover) .kpi b{font-size:20px!important}
+body.mv #page:not(.cover) .card:not(.kpi):not(.panel){order:4}
+body.mv #page:not(.cover)>.a:not(.bar):not(.tema):not(.upd):not(.panel):not(.kpi):not(.card){order:4}
+body.mv #page .card .body{height:auto;max-height:460px;overflow:auto;-webkit-overflow-scrolling:touch}
+body.mv #page .card .body:has(canvas){height:270px;max-height:none;overflow:hidden}
+body.mv #page .card .body table{min-width:560px}
+body.mv #page .card h3{font-size:15px}
+/* portada */
+body.mv #page.cover{background:linear-gradient(#fff,#eef0f4);border-top:6px solid #C8102E;align-items:flex-start;justify-content:center}
+body.mv #page.cover>.pt,body.mv #page.cover>.cvbar,body.mv #page.cover>.mk1,body.mv #page.cover>.mk2,body.mv #page.cover>.av,body.mv #page.cover>.us,body.mv #page.cover>.bar2,body.mv #page.cover>svg,body.mv #page.cover>[style*="width:1px"]{display:none!important}
+body.mv #page.cover>img.a{display:block;flex:0 0 auto;margin:6px auto 0!important}
+body.mv #page.cover>img.a[style*="border-radius"]{width:96px!important;height:96px!important}
+body.mv #page.cover>img.a:not([style*="border-radius"]){width:150px!important;height:auto!important;margin-top:8px!important}
+body.mv #page.cover .cvt{font-size:34px!important;line-height:1.05;text-align:center;margin:6px 0 0}
+body.mv #page.cover .cvs{font-size:14px!important;text-align:center;color:#444}
+body.mv #page.cover .chev{flex:1 1 calc(50% - 6px)!important;height:46px!important;font-size:14px;padding:0 6px}
+body.mv #page.cover>img.logo{display:none!important}
+html:has(body.mv){overflow-x:hidden}
+body.mv #page.cover .wl,body.mv #page.cover .wn,body.mv #page.cover .wa{text-align:left;flex:1 1 100%;margin-left:4px!important}
+body.mv #page.cover .wn{font-size:24px!important}
+body.mv #page.cover .st{flex:1 1 100%}
+body.mv #page.cover .cvb{height:58px!important;width:100%!important;font-size:16px;border-radius:30px}
 </style></head><body>
 <div id="lock"><form id="f"><img src="logo.png" alt=""><h3 style="margin-top:10px">IMPERIUM · Administración</h3>
 <input id="pw" type="password" placeholder="Clave de acceso" autofocus><label style="font-size:12px"><input id="rec" type="checkbox" style="width:auto;margin:0 5px 0 0" checked>Recordar en este equipo</label>
@@ -295,7 +340,8 @@ function MARGEN(g){const m=MG(),vm=m.vm,ok2=!m.sin&&m.tf>0&&m.tc>0&&m.mb>0,mm=v=
   +box(229,349,1101,70,'Resumen de Tendencia Mensual',`<div class="ten">${tendencia(m)}</div>`)
   +box(229,427,1101,252,'Facturación vs. Costo y % de margen',cv('g1'))
   +box(14,288,203,391,'Costo vs. Margen',ok2?`<div style="position:relative;height:215px"><canvas id="g2"></canvas></div><div class="imp"><span>Costo</span><i><u class="baja" style="width:${(m.tc/m.tf*50).toFixed(1)}%"></u></i><b class="rojo">${mm(m.tc)}</b></div><div class="imp"><span>Margen</span><i><u class="sube" style="width:${(m.mb/m.tf*50).toFixed(1)}%"></u></i><b class="verde">${mm(m.mb)}</b></div><div class="imp tot"><span>Facturación</span><i></i><b>${mm(m.tf)}</b></div>`:'<div class="ten">Sin costos registrados para este período.</div>')}
-function ajustar(){const s=Math.min(innerWidth/1344,innerHeight/756);$('#page').style.transform=`translate(${(innerWidth-1344*s)/2}px,${(innerHeight-756*s)/2}px) scale(${s})`}
+function ajustar(){const mv=innerWidth<=820&&innerHeight>innerWidth,cam=mv!=document.body.classList.contains('mv');document.body.classList.toggle('mv',mv);const pg=$('#page');if(mv){pg.style.transform='none'}else{const s=Math.min(innerWidth/1344,innerHeight/756);pg.style.transform=`translate(${(innerWidth-1344*s)/2}px,${(innerHeight-756*s)/2}px) scale(${s})`}if(cam&&typeof D!=='undefined'&&D){try{dibujar()}catch(e){}}}
+addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.mv .panel h2'))document.body.classList.toggle('fo')});
 function aplicar(k,v){v=String(v);if(k=='t'||k=='w'||k=='g'){const s=F[k];F[k]=(s.size==1&&s.has(v))?new Set():new Set([v])}else F[k]=String(F[k])==v?'':v;dibujar()}
 function ir(p){pagina=p;nueva=true;q='';dibujar()}
 function iniciar(){{const mo={};D.fact.forEach(x=>{if(x.t&&x.t!='SIN CLASIFICAR'){const m=mo[x.c]=mo[x.c]||{};m[x.t]=(m[x.t]||0)+1}});D.fact.forEach(x=>{if(!x.t||x.t=='SIN CLASIFICAR'){const m=mo[x.c];x.t=m?Object.entries(m).sort((p,q)=>q[1]-p[1])[0][0]:'OTROS SERVICIOS'}})}D.fact=D.fact.filter(x=>x.e!='ANULADA'&&x.a!=2015);D.hist=D.hist.filter(x=>x.a!=2015);D.res=D.res.filter(x=>!x.f.startsWith('2015'));D.maxA=Math.max(...D.fact.map(x=>x.a));F=limpio();const[d,m,y]=D.rc.corte.split(/[-\/]/);D.corte=`${2000+(+y%100)}-${m}-${d}`;
