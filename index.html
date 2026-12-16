@@ -122,19 +122,6 @@ body.mv #page .chb .body{flex:0 0 270px;height:270px;max-height:none;overflow:hi
 body.mv #page .card .body table{min-width:560px}
 body.mv #page .card h3{font-size:15px}
 /* portada */
-body.mv #page.cover{background:linear-gradient(#fff,#eef0f4);border-top:6px solid #C8102E;align-items:flex-start;justify-content:center}
-body.mv #page.cover>.pt,body.mv #page.cover>.cvbar,body.mv #page.cover>.mk1,body.mv #page.cover>.mk2,body.mv #page.cover>.av,body.mv #page.cover>.us,body.mv #page.cover>.bar2,body.mv #page.cover>svg,body.mv #page.cover>[style*="width:1px"]{display:none!important}
-body.mv #page.cover>img.a{display:block;flex:0 0 auto;margin:6px auto 0!important}
-body.mv #page.cover>img.a[style*="border-radius"]{width:96px!important;height:96px!important}
-body.mv #page.cover>img.a:not([style*="border-radius"]){width:150px!important;height:auto!important;margin-top:8px!important}
-body.mv #page.cover .cvt{font-size:34px!important;line-height:1.05;text-align:center;margin:6px 0 0}
-body.mv #page.cover .cvs{font-size:14px!important;text-align:center;color:#444}
-body.mv #page.cover .chev{flex:1 1 calc(50% - 6px)!important;height:46px!important;font-size:14px;padding:0 6px}
-body.mv #page.cover>img.logo{display:none!important}
-body.mv #page.cover .wl,body.mv #page.cover .wn,body.mv #page.cover .wa{text-align:left;flex:1 1 100%;margin-left:4px!important}
-body.mv #page.cover .wn{font-size:24px!important}
-body.mv #page.cover .st{flex:1 1 100%}
-body.mv #page.cover .cvb{height:58px!important;width:100%!important;font-size:16px;border-radius:30px}
 #rotb{display:none;position:fixed;right:12px;bottom:12px;z-index:30;border:0;border-radius:22px;padding:10px 16px;background:#C8102E;color:#fff;font:600 13px 'Segoe UI',Arial;box-shadow:0 3px 12px #0006}
 body.port #rotb{display:block}
 body.rot{overflow:hidden}
@@ -149,6 +136,40 @@ body.mv.fo #ovl{display:block}
 #fbtn{display:none;position:fixed;left:12px;bottom:12px;z-index:30;border:0;border-radius:22px;padding:10px 16px;background:#17181c;color:#fff;font:600 13px 'Segoe UI',Arial;box-shadow:0 3px 12px #0006}
 body.mv #fbtn{display:block}
 #page.cover~#fbtn{display:none!important}
+/* portada celular */
+body.mv #page.cover{display:block;padding:0 0 84px;background:linear-gradient(#fff,#eef0f4);border:0;min-height:100vh}
+.mh{display:flex;align-items:center;gap:6px;padding:10px 10px;background:#fff;box-shadow:0 3px 14px #0002}
+.mh-l{width:36px;height:36px;border-radius:50%;flex:0 0 auto}
+.mh-t{display:flex;flex-direction:column;line-height:1;flex:0 0 auto}
+.mh-t b{font:800 19px/1 'Segoe UI',Arial;color:#b01028;letter-spacing:.5px}
+.mh-t span{font:400 9px/1.2 'Segoe UI',Arial;letter-spacing:4.5px;color:#333;margin-top:3px}
+.mh-u{display:flex;align-items:center;gap:6px;margin-left:auto;min-width:0}
+.mh-av{width:30px;height:30px;border-radius:50%;background:#a30d22;color:#fff;font:600 11px/30px 'Segoe UI';text-align:center;font-style:normal;flex:0 0 auto}
+.mh-n{display:flex;flex-direction:column;line-height:1.15;min-width:0}.mh-n b{font:700 11px 'Segoe UI';color:#121c33;white-space:nowrap}.mh-n span{font:400 10px 'Segoe UI';color:#666}
+.mh-sep{width:1px;height:26px;background:#d9dde5}
+.mhero{padding:22px 14px 0}
+.mht{font:800 31px/1 'Segoe UI',Arial;color:#121c33;letter-spacing:-.5px}
+.mhs{margin:8px 0 16px;font:400 14px/1.3 'Segoe UI',Arial;color:#3a4256}
+.mcard{position:relative;overflow:hidden;background:#fff;border-radius:18px;box-shadow:0 8px 24px #0002;min-height:210px;display:flex}
+.mcard-l{position:relative;z-index:2;width:64%;padding:16px 0 16px 16px;display:flex;flex-direction:column;gap:6px}
+.mcard-l small{font:500 12px/1 'Segoe UI';letter-spacing:1px;color:#a30d22}
+.mcard-l>b{font:800 19px/1.1 'Segoe UI',Arial;color:#121c33}
+.ma{font:400 12px/1.2 'Segoe UI';color:#444;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ma .chip{font-size:11px;padding:4px 8px}
+.mst{display:flex;gap:8px;align-items:center;background:#fff;border-radius:11px;box-shadow:0 5px 16px #0002;padding:8px 10px;font:400 10px/1.3 'Segoe UI';color:#444;margin-top:6px;width:max-content;max-width:100%}
+.mst svg{flex:0 0 22px;width:22px;height:22px}.mst b{display:block;font-size:10px;color:#111;white-space:nowrap}
+.mcard-r{position:absolute;right:0;top:0;bottom:0;width:46%;background:linear-gradient(135deg,#e3252f,#a80f20 55%,#52070f);clip-path:polygon(24% 0,100% 0,100% 100%,0 100%);display:grid;place-items:center}
+.mcard-r img{width:92px;height:92px;border-radius:50%;position:relative;z-index:1;margin-left:18px;box-shadow:0 0 26px #ff6b6b99}
+.mring{position:absolute;width:140px;height:140px;margin-left:18px;border:1.5px dashed #fff6;border-radius:50%;animation:giro 24s linear infinite}
+.mmenu{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:18px 14px 0}
+.mb{display:flex;align-items:center;gap:8px;height:52px;border:0;border-radius:12px;padding:0 10px;color:#fff;font:600 13px 'Segoe UI',Arial;background:linear-gradient(#d5142f,#b30d25);box-shadow:0 4px 12px #a30d2555;text-align:left}
+.mb.on{background:linear-gradient(#a30d22,#7f0a1a)}
+.mb,.mgo{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.mb span{flex:1;letter-spacing:0}.mb svg{flex:0 0 auto}.mb:active{filter:brightness(1.15)}
+.mgo{position:relative;overflow:hidden;display:block;width:calc(100% - 28px);margin:20px 14px 0;height:56px;border:0;border-radius:28px;color:#fff;font:700 16px 'Segoe UI',Arial;background:linear-gradient(#ffb21a,#e08a00);box-shadow:0 8px 22px #e08a0099,inset 0 1px 0 #ffd77a}
+.mgo::before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,#fff7,transparent);transform:skewX(-20deg);animation:brillo 3.2s 1s infinite}
+.mgo span{display:inline-block;animation:flechaA 1.2s ease-in-out infinite}
+.mcert{display:flex;justify-content:center;padding:20px 0 0}.mcert img{width:150px;height:auto}
 </style></head><body>
 <div id="lock"><form id="f"><img src="logo.png" alt=""><h3 style="margin-top:10px">IMPERIUM · Administración</h3>
 <input id="pw" type="password" placeholder="Clave de acceso" autofocus><label style="font-size:12px"><input id="rec" type="checkbox" style="width:auto;margin:0 5px 0 0" checked>Recordar en este equipo</label>
@@ -218,6 +239,17 @@ function ficha(f){const i=f.indexOf('|'),k=f.slice(0,i),v=f.slice(i+1),Z=D.fact;
 function tooltips(){const d=document.createElement('div');d.id='tip';document.body.appendChild(d);
  document.addEventListener('mousemove',e=>{const r=e.target.closest?.('[data-f]'),h=r&&ficha(r.dataset.f);if(!h){d.classList.remove('on');return}if(d.dataset.k!=r.dataset.f){d.innerHTML=h;d.dataset.k=r.dataset.f}const w=d.offsetWidth,hh=d.offsetHeight;let x=e.clientX+16,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-16;if(y+hh>innerHeight-8)y=e.clientY-hh-16;d.style.left=Math.max(8,x)+'px';d.style.top=Math.max(8,y)+'px';d.classList.add('on')});
  document.addEventListener('mouseleave',()=>d.classList.remove('on'))}
+function portadaMovil(){const nav=['RESUMEN','VENTAS','CARTERA','MARGEN','RESGUARDOS','BUSCADOR'],
+ I={RESUMEN:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',VENTAS:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2.5l2 11h11l2-8H6.5"/>',CARTERA:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15h4"/>',MARGEN:'<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.3"/><circle cx="17" cy="17" r="2.3"/>',RESGUARDOS:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',BUSCADOR:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>'};
+ return `<div class="mh"><img class="mh-l" src="${IMG.agua}" alt=""><div class="mh-t"><b>IMPERIVM</b><span>SECURITY</span></div><div class="mh-u"><i class="mh-av">GC</i><div class="mh-n"><b>Gisella Carrasco</b><span>Administración</span></div></div><span class="mh-sep"></span>
+ <svg width="22" height="24" viewBox="0 0 24 26" fill="none" stroke="#222" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18V11a6 6 0 0 1 12 0v7l2 2H4zM10 22a2 2 0 0 0 4 0"/><circle cx="19" cy="4" r="3.2" fill="#e5222c" stroke="#fff" stroke-width="1.2"/></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>
+ <div class="mhero"><div class="mht">ADMINISTRACIÓN</div><div class="mhs">Portal de Gestión Interna · Imperium Security</div>
+ <div class="mcard"><div class="mcard-l"><small>BIENVENIDA</small><b>GISELLA CARRASCO</b><div class="ma">Área: Administración<span class="chip"><svg width="13" height="12" viewBox="0 0 24 22" fill="none" stroke="#33415c" stroke-width="2.2"><rect x="2" y="6" width="20" height="14" rx="2.5"/><path d="M8 6V3h8v3M2 12h20"/></svg>Corporate</span></div>
+ <div class="mst"><svg width="22" height="22" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11.5" fill="none" stroke="#22a65a" stroke-width="1.8"/><path d="M7.5 13.5l4 4 7-8" fill="none" stroke="#22a65a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><div>Estado de actualización:<b>Actualizado al ${D.upd}</b></div></div></div>
+ <div class="mcard-r"><i class="mring"></i><img src="${IMG.agua}" alt=""></div></div></div>
+ <div class="mmenu">${nav.map((n,i)=>`<button class="mb${i?'':' on'}" data-p="${n}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg><span>${n}</span><svg class="mch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`).join('')}</div>
+ <button class="mgo" data-p="RESUMEN">INICIAR PRESENTACIÓN <span>→</span></button>
+ <div class="mcert"><img src="${IMG.cert2}" alt=""></div>`}
 function portada(){const nav=['RESUMEN','VENTAS','CARTERA','MARGEN','RESGUARDOS','BUSCADOR'],X=[104,229,354,479,604,729],Wd=[136,136,136,136,136,136],
  pts=Array.from({length:18},(_,i)=>`<i class="pt" style="left:${690+(i*97)%640}px;top:${160+(i*151)%560}px;animation-delay:${-(i%7)*1.3}s;animation-duration:${6+(i%5)*1.7}s"></i>`).join('');
  return `<svg class="a pan" viewBox="0 0 1344 756" style="left:0;top:0;width:1344px;height:756px"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3252f"/><stop offset=".5" stop-color="#a80f20"/><stop offset="1" stop-color="#52070f"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#ff6b6b" stop-opacity=".6"/><stop offset="1" stop-color="#ff6b6b" stop-opacity="0"/></radialGradient>
@@ -245,7 +277,7 @@ function portada(){const nav=['RESUMEN','VENTAS','CARTERA','MARGEN','RESGUARDOS'
  <img class="a" src="${IMG.cert2}" style="${at(191,628,162,78)}" alt="">
  <img class="a logo" src="${IMG.agua}" style="left:870px;top:332px;width:330px;height:330px;animation:flota2 4.5s ease-in-out infinite" alt="IMPERIUM SECURITY">`}
 function dibujar(){const P0=nueva?null:capturar();Chart.defaults.color=oscuro?'#d6d8de':'#666';Chart.defaults.borderColor=oscuro?'#3a3d48':'rgba(0,0,0,.1)';document.body.style.background=oscuro?'#0b0c10':'#e6e6e6';const nv=nueva;nueva=false;const top=$('#ws')?.scrollTop;charts.forEach(c=>c.destroy());charts=[];const el=$('#page');
- if(pagina=='PORTADA'){el.className='cover'+(nv?' nueva':'');el.innerHTML=portada();[...el.children].forEach((c,i)=>c.style.setProperty('--i',i));return}
+ if(pagina=='PORTADA'){el.className='cover'+(nv?' nueva':'');el.innerHTML=(document.body.classList.contains('mv')?portadaMovil():portada());[...el.children].forEach((c,i)=>c.style.setProperty('--i',i));return}
  el.className=pagina+(oscuro?' dark':'')+(nv?' nueva':'');const g={},h=({RESUMEN,VENTAS,CARTERA,RESGUARDOS,BUSCADOR,MARGEN})[pagina](g);
  el.innerHTML=(oscuro?`<img class="a agua" src="${IMG.agua}" alt="">`:`<img class="a fondo" src="${IMG.fondo}" alt="">`)+`<div class="a bar" style="${at(14,14,1036,59)}"><div class="tit"><b>${TIT[pagina]}</b>ADMINISTRACIÓN</div>${img('casco',247,1,37,55,'PORTADA')}<nav>${PG.map(p=>`<button data-p="${p}" class="${p==pagina?'on':''}">${p}</button>`).join('')}</nav></div>`+(oscuro?img('logos',1061,17,260,90):'')+`<button class="a tema" data-tema="1" title="Cambiar tema">${oscuro?'☀':'☾'}</button><div class="a upd">Actualizado al ${D.upd}</div>`+panel()+h+(oscuro?img('pie',2,689,1342,67):'');
  g.f?.();[...el.children].forEach((c,i)=>c.style.setProperty('--i',i));el.querySelectorAll('.imp,.t10').forEach(x=>x.removeAttribute('title'));el.querySelectorAll('.kpi b').forEach(contar);if(P0)mover(P0);if($('#ws')){$('#ws').scrollTop=top||0;buscar()}}
@@ -364,7 +396,7 @@ addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.mv .panel h
 function aplicar(k,v){v=String(v);if(k=='t'||k=='w'||k=='g'){const s=F[k];F[k]=(s.size==1&&s.has(v))?new Set():new Set([v])}else F[k]=String(F[k])==v?'':v;dibujar()}
 function ir(p){pagina=p;nueva=true;q='';dibujar()}
 function iniciar(){{const mo={};D.fact.forEach(x=>{if(x.t&&x.t!='SIN CLASIFICAR'){const m=mo[x.c]=mo[x.c]||{};m[x.t]=(m[x.t]||0)+1}});D.fact.forEach(x=>{if(!x.t||x.t=='SIN CLASIFICAR'){const m=mo[x.c];x.t=m?Object.entries(m).sort((p,q)=>q[1]-p[1])[0][0]:'OTROS SERVICIOS'}})}D.fact=D.fact.filter(x=>x.e!='ANULADA'&&x.a!=2015);D.hist=D.hist.filter(x=>x.a!=2015);D.res=D.res.filter(x=>!x.f.startsWith('2015'));D.maxA=Math.max(...D.fact.map(x=>x.a));F=limpio();const[d,m,y]=D.rc.corte.split(/[-\/]/);D.corte=`${2000+(+y%100)}-${m}-${d}`;
- const P=$('#page');P.onclick=e=>{const r=e.target.closest('[data-f]');if(r){const f=r.dataset.f,i=f.indexOf('|');aplicar(f.slice(0,i),f.slice(i+1));return}if(e.target.dataset.tema){oscuro=!oscuro;try{localStorage.setItem('imp-tema',oscuro?'dark':'light')}catch(_){}dibujar();return}if(e.target.dataset.p)ir(e.target.dataset.p);if(e.target.id=='lim'){F=limpio();q='';dibujar()}};
+ const P=$('#page');P.onclick=e=>{const r=e.target.closest('[data-f]');if(r){const f=r.dataset.f,i=f.indexOf('|');aplicar(f.slice(0,i),f.slice(i+1));return}if(e.target.dataset.tema){oscuro=!oscuro;try{localStorage.setItem('imp-tema',oscuro?'dark':'light')}catch(_){}dibujar();return}{const pb=e.target.closest('[data-p]');if(pb)ir(pb.dataset.p)}if(e.target.id=='lim'){F=limpio();q='';dibujar()}};
  P.onchange=e=>{const t=e.target;if(t.dataset.s)F[t.dataset.s][t.checked?'add':'delete'](t.value);else if(t.type=='checkbox')F.w[t.checked?'add':'delete'](t.value);else if(t.dataset.k)F[t.dataset.k]=t.value;else return;dibujar()};
  P.oninput=e=>{if(e.target.id=='q'){q=e.target.value;buscar()}};
  document.onkeydown=e=>{if(e.target.matches('input,select'))return;const o=['PORTADA',...PG],i=o.indexOf(pagina);if(e.key=='ArrowRight'&&i<PG.length)ir(o[i+1]);if(e.key=='ArrowLeft'&&i>0)ir(o[i-1]);if(e.key=='f')document.documentElement.requestFullscreen()};
