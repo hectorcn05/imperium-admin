@@ -17,7 +17,7 @@ fd=v=>{if(typeof v=='number'&&v>20000&&v<80000)return new Date(Math.round((v-255
  if(typeof v=='string'){const m=v.trim().match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;return`${y}-${p2(m[2])}-${p2(m[1])}`}}return null},
 rows=ws=>XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,blankrows:true}),
 leer=async f=>XLSX.read(await f.arrayBuffer(),{type:'array'}),
-MAPA={'MES':'Mes','FECHA EMISION':'FechaEmision','DIAS DE ATRASO':'DiasAtraso','CLIENTE':'Cliente','IMPORTE SIN IGV':'ImporteSinIGV','IMPORTE CON IGV':'ImporteConIGV','ESTATUS':'Estatus','T/S':'TipoServicio'},
+MAPA={'MES':'Mes','FECHA EMISION':'FechaEmision','DIAS DE ATRASO':'DiasAtraso','CLIENTE':'Cliente','IMPORTE SIN IGV':'ImporteSinIGV','IMPORTE CON IGV':'ImporteConIGV','ESTATUS':'Estatus','T/S':'TipoServicio','F. PAGO':'FechaPago'},
 MESES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
 const hallar=(R,set)=>{for(let i=0;i<R.length;i++)for(let j=0;j<R[i].length;j++)if(set.includes(U(R[i][j])))return[i,j]};
 const ultima=(R,f)=>{let h;R.forEach((r,i)=>r.forEach((v,j)=>{if(typeof v=='string'&&f(U(v)))h=[i,j]}));return h};
@@ -30,7 +30,7 @@ function facturas(wb){const out=[],info=[],CC=[];
    let e=U(d.Estatus)||null;if(e=='ANULADO')e='ANULADA';let t=U(d.TipoServicio);if(t=='SIN CLASIFICAR')t='';
    t={SEGURIDAD:'PATRIMONIAL',VERIFICACION:'VERIFICACIONES',OTROS:'OTROS SERVICIOS','OTROS SERV':'OTROS SERVICIOS'}[t]||t;
    const f=fd(d.FechaEmision),mi=MESES.indexOf(U(d.Mes));
-   reg.push({c:String(d.Cliente).trim(),t,e,i:nu(d.ImporteConIGV)||0,s:nu(d.ImporteSinIGV)||0,d:nu(d.DiasAtraso),f,a:0,m:mi>=0?mi+1:(f?+f.slice(5,7):null)})}
+   reg.push({c:String(d.Cliente).trim(),t,e,i:nu(d.ImporteConIGV)||0,s:nu(d.ImporteSinIGV)||0,d:nu(d.DiasAtraso),f,p:fd(d.FechaPago),a:0,m:mi>=0?mi+1:(f?+f.slice(5,7):null)})}
   const ys={};reg.forEach(x=>x.f&&(ys[x.f.slice(0,4)]=(ys[x.f.slice(0,4)]||0)+1));const y=+Object.entries(ys).sort((a,b)=>b[1]-a[1])[0]?.[0];
   if(reg.length&&y){if(cc.por!=null)CC.push({y,...cc});reg.forEach(x=>x.a=y);out.push(...reg);info.push(`  hoja «${n}»: ${reg.length} facturas (año ${y})`)}}
  const mo={};out.forEach(x=>{if(x.t){const m=mo[x.c]=mo[x.c]||{};m[x.t]=(m[x.t]||0)+1}});let vac=0;out.forEach(x=>{if(!x.t){vac++;const m=mo[x.c];x.t=m?Object.entries(m).sort((p,q)=>q[1]-p[1])[0][0]:'OTROS SERVICIOS'}});if(vac)info.push(`  facturas sin T/S completadas con el servicio habitual del cliente: ${vac}`);
