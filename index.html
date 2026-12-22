@@ -201,6 +201,11 @@ body.mv #page:not(.cover)>.a:not(.bar):not(.tema):not(.upd):not(.panel):not(.kpi
 .lg img,.lg .mono{display:block;height:36px;width:100%;object-fit:contain}
 .lg .mono{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#C8102E;background:#fdeef0;border-radius:6px}
 .lg span{display:block;margin-top:2px;font-size:8px;line-height:1.2;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgw.solo{grid-template-columns:1fr}
+.lgw.solo .lg{height:172px;padding:8px;display:flex;flex-direction:column;justify-content:center;align-items:stretch;cursor:default}
+.lgw.solo .lg:hover{transform:none;box-shadow:none}
+.lgw.solo .lg img,.lgw.solo .lg .mono{height:122px;flex:none}.lgw.solo .lg .mono{font-size:56px}
+.lgw.solo .lg span{font-size:12px;font-weight:700;margin-top:6px;color:#1d1f24}.lgw.solo .lg span.sm{font-size:10.5px;font-weight:600;margin-top:1px;color:#C8102E}
 </style></head><body>
 <div id="lock"><form id="f"><img src="logo.png" alt=""><h3 style="margin-top:10px">IMPERIUM · Administración</h3>
 <input id="pw" type="password" placeholder="Clave de acceso" autofocus><label style="font-size:12px"><input id="rec" type="checkbox" style="width:auto;margin:0 5px 0 0" checked>Recordar en este equipo</label>
@@ -364,7 +369,7 @@ function an50html(){const a=an50(),est=x=>!x.ok?['','SIN DATOS','mal']:x.sl<=0.0
 const LGX=['png','jpg','svg','webp'],slug=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(s\.?\s?a\.?\s?c\.?|s\.?\s?r\.?\s?l\.?|e\.?\s?i\.?\s?r\.?\s?l\.?|s\.?\s?a\.?|ltda|sociedad anonima cerrada)\b/g,' ').replace(/&/g,' ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''),
  mono=n=>{const w=String(n).toUpperCase().replace(/[^A-ZÁÉÍÓÚÑ0-9 ]/g,' ').split(/\s+/).filter(x=>x&&!['S','A','C','SAC','SRL','SA','EIRL','DEL','DE','LA','PERU','PERÚ'].includes(x));return(w.length>1?w[0][0]+w[1][0]:(w[0]||'?').slice(0,2))};
 function lgErr(im){const i=+im.dataset.i+1;if(i<LGX.length){im.dataset.i=i;im.src='logos/'+im.dataset.s+'.'+LGX[i]}else{const d=document.createElement('div');d.className='mono';d.textContent=mono(im.dataset.n);im.replaceWith(d)}}
-const logoWall=(cl)=>cl.length?'<div class="lgw">'+cl.map(([k,v])=>{const sg=slug(k);return`<div class="lg clk${F.c==k?' on':''}" data-f="c|${Q(k)}" title="${k} · S/ ${Math.round(v).toLocaleString('en-US')} por cobrar (logo: logos/${sg}.png)"><img src="logos/${sg}.png" alt="${k}" loading="lazy" data-i="0" data-s="${sg}" data-n="${k}" onerror="lgErr(this)"><span>${k}</span></div>`}).join('')+'</div>':'<p style="color:#888">Sin clientes con saldo pendiente.</p>';
+const logoWall=(cl)=>cl.length?`<div class="lgw${cl.length==1?' solo':''}">`+cl.map(([k,v])=>{const sg=slug(k);return`<div class="lg clk${F.c==k?' on':''}" data-f="c|${Q(k)}" title="${k} · S/ ${Math.round(v).toLocaleString('en-US')} por cobrar (logo: logos/${sg}.png)"><img src="logos/${sg}.png" alt="${k}" loading="lazy" data-i="0" data-s="${sg}" data-n="${k}" onerror="lgErr(this)"><span>${k}</span>${cl.length==1?`<span class="sm">S/ ${Math.round(v).toLocaleString('en-US')} por cobrar</span>`:''}</div>`}).join('')+'</div>':'<p style="color:#888">Sin clientes con saldo pendiente.</p>';
 function CARTERA(g){const c=corte(),a=fF().filter(x=>x.e=='PENDIENTE'),v=a.filter(x=>x.d>0),cl=topN(grp(a,x=>x.c),99),ys=uniq(a.map(x=>x.a)),cs=uniq(v.map(x=>x.c)),s=f=>N(sum(a.filter(f))),ti=TR.map((_,i)=>i).filter(i=>sum(v.filter(x=>tramo(x)==i))>0.005);
  g.f=()=>{};
  return kpi(229,208,'Por cobrar al corte',S2(c.por))+kpi(446,208,'Vigente',S2(c.vig))+kpi(663,208,'Vencido al corte',S2(c.ven),'rojo')+kpi(893,208,'% Vencido al corte',(c.pct*100).toFixed(1)+'%','rojo')+kpi(1113,217,'Atraso prom. (días)',(v.length?sum(v,x=>x.d)/v.length:0).toFixed(2))
