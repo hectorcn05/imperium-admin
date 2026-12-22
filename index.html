@@ -195,6 +195,12 @@ body.mv #page:not(.cover)>.a:not(.bar):not(.tema):not(.upd):not(.panel):not(.kpi
 .aj-i{font-size:24px;flex:0 0 auto}
 .aj-p{margin-top:12px;background:#fff7e0;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45;color:#333}
 @media(min-width:700px){#ajus{align-items:center}.aj-b{border-radius:18px}}
+.lgw{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lg{background:#fff;border:1px solid #e3e3e6;border-radius:8px;padding:4px 4px 3px;text-align:center;cursor:pointer;min-width:0;transition:transform .15s,box-shadow .15s}
+.lg:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.15)}.lg.on{border-color:#C8102E;box-shadow:inset 0 0 0 1px #C8102E}
+.lg img,.lg .mono{display:block;height:36px;width:100%;object-fit:contain}
+.lg .mono{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#C8102E;background:#fdeef0;border-radius:6px}
+.lg span{display:block;margin-top:2px;font-size:8px;line-height:1.2;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style></head><body>
 <div id="lock"><form id="f"><img src="logo.png" alt=""><h3 style="margin-top:10px">IMPERIUM · Administración</h3>
 <input id="pw" type="password" placeholder="Clave de acceso" autofocus><label style="font-size:12px"><input id="rec" type="checkbox" style="width:auto;margin:0 5px 0 0" checked>Recordar en este equipo</label>
@@ -354,12 +360,17 @@ function an50html(){const a=an50(),est=x=>!x.ok?['','SIN DATOS','mal']:x.sl<=0.0
  return`<div class="a50"><div class="sb">Análisis de Cobranza (50+ Días)${a.estim?' · estimado desde facturas':''}</div>`+a.items.map(x=>{const[c,tx,k]=est(x);
   return`<div class="cl"><div class="nm">${x.nom}</div><div class="br"><u style="width:${x.pct.toFixed(1)}%;background:${c||'#bbb'}"></u></div><div class="rw"><span>${x.ok?`${x.pct.toFixed(1)}% Cobrado (${S2(x.p)})`:'Sin información en el Excel'}</span><span class="ch ${k}">${tx}</span></div><div class="sl">${x.ok?`Saldo: ${S2(x.sl)} (50+ días)`:'Saldo: —'}</div></div>`}).join('')
   +`<div class="tt">Total 50+ Días: ${S2(a.total)} (${a.pv.toFixed(1)}% del total vencido)</div></div>`}
+
+const LGX=['png','jpg','svg','webp'],slug=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(s\.?\s?a\.?\s?c\.?|s\.?\s?r\.?\s?l\.?|e\.?\s?i\.?\s?r\.?\s?l\.?|s\.?\s?a\.?|ltda|sociedad anonima cerrada)\b/g,' ').replace(/&/g,' ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''),
+ mono=n=>{const w=String(n).toUpperCase().replace(/[^A-ZÁÉÍÓÚÑ0-9 ]/g,' ').split(/\s+/).filter(x=>x&&!['S','A','C','SAC','SRL','SA','EIRL','DEL','DE','LA','PERU','PERÚ'].includes(x));return(w.length>1?w[0][0]+w[1][0]:(w[0]||'?').slice(0,2))};
+function lgErr(im){const i=+im.dataset.i+1;if(i<LGX.length){im.dataset.i=i;im.src='logos/'+im.dataset.s+'.'+LGX[i]}else{const d=document.createElement('div');d.className='mono';d.textContent=mono(im.dataset.n);im.replaceWith(d)}}
+const logoWall=(cl)=>cl.length?'<div class="lgw">'+cl.map(([k,v])=>{const sg=slug(k);return`<div class="lg clk${F.c==k?' on':''}" data-f="c|${Q(k)}" title="${k} · S/ ${Math.round(v).toLocaleString('en-US')} por cobrar (logo: logos/${sg}.png)"><img src="logos/${sg}.png" alt="${k}" loading="lazy" data-i="0" data-s="${sg}" data-n="${k}" onerror="lgErr(this)"><span>${k}</span></div>`}).join('')+'</div>':'<p style="color:#888">Sin clientes con saldo pendiente.</p>';
 function CARTERA(g){const c=corte(),a=fF().filter(x=>x.e=='PENDIENTE'),v=a.filter(x=>x.d>0),cl=topN(grp(a,x=>x.c),99),ys=uniq(a.map(x=>x.a)),cs=uniq(v.map(x=>x.c)),s=f=>N(sum(a.filter(f))),ti=TR.map((_,i)=>i).filter(i=>sum(v.filter(x=>tramo(x)==i))>0.005);
- g.f=()=>{gr('g1','doughnut',['Vigente','Vencido'],[{data:[c.vig,c.ven]}])};
+ g.f=()=>{};
  return kpi(229,208,'Por cobrar al corte',S2(c.por))+kpi(446,208,'Vigente',S2(c.vig))+kpi(663,208,'Vencido al corte',S2(c.ven),'rojo')+kpi(893,208,'% Vencido al corte',(c.pct*100).toFixed(1)+'%','rojo')+kpi(1113,217,'Atraso prom. (días)',(v.length?sum(v,x=>x.d)/v.length:0).toFixed(2))
  +box(229,202,646,236,'Facturas vencidas por antigüedad',tb(['Cliente',...ti.map(i=>TR[i]),'Total'],cs.map(k=>[k,...ti.map(i=>s(x=>x.c==k&&tramo(x)==i)),s(x=>x.c==k&&x.d>0)]),['Total',...ti.map(i=>s(x=>tramo(x)==i)),s(x=>x.d>0)],i=>'c|'+cs[i]))
  +box(884,202,435,413,'Pendiente por cobrar por cliente',tb(['Cliente',...ys,'Total'],cl.map(([k,t])=>[k,...ys.map(y=>s(x=>x.c==k&&x.a==y)),N(t)]),['Total',...ys.map(y=>s(x=>x.a==y)),N(sum(a))],i=>'c|'+cl[i][0]))
- +box(229,446,342,233,'Análisis 50+ Días: Cine Star vs. Woden',an50html())+box(579,446,290,233,'Vigente vs. Vencido',cv('g1'))+box(14,465,203,214,'Top 10 clientes por deuda',cl.slice(0,10).map(([k,v])=>`<div class="t10 clk" data-f="c|${Q(k)}" title="${k}: S/ ${Math.round(v).toLocaleString('en-US')}"><span>${k}</span><i><u style="width:${Math.max(2,v/cl[0][1]*100)}%"></u></i><b>${Math.round(v/1000)} mil</b></div>`).join(''))+img('iconosC',888,620,265,62)+flecha('dedo',1156,'MARGEN',166)}
+ +box(229,446,342,233,'Análisis 50+ Días: Cine Star vs. Woden',an50html())+box(579,446,290,233,'Nuestros clientes',logoWall(cl))+box(14,465,203,214,'Top 10 clientes por deuda',cl.slice(0,10).map(([k,v])=>`<div class="t10 clk" data-f="c|${Q(k)}" title="${k}: S/ ${Math.round(v).toLocaleString('en-US')}"><span>${k}</span><i><u style="width:${Math.max(2,v/cl[0][1]*100)}%"></u></i><b>${Math.round(v/1000)} mil</b></div>`).join(''))+img('iconosC',888,620,265,62)+flecha('dedo',1156,'MARGEN',166)}
 const kR=(r,w)=>[['Total pagado',mil(r.pg)],['RXH emitidos',mil(r.rx)],['Saldo pendiente',mil(r.sal),'rojo'],['% Cumplimiento',P2(r.cum),'verde'],['Con saldo pendiente',r.n]].slice(0,w).map((k,i)=>kpi(229+i*(w==5?222:278),w==5?213:268,...k)).join('');
 const DENSO=16;
 function barrasFecha(id,fs,f){const dn=fs.length>DENSO,v=fs.map(d=>f[d]),set={data:v,backgroundColor:'#22252e'},pk=new Set();
