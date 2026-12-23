@@ -1,0 +1,29 @@
+LOGOS DE CLIENTES
+=================
+Carpeta "logos" junto a index.html en GitHub. Un archivo por cliente, nombre = el de abajo + .png
+(tambien sirve .jpg, .svg o .webp). Si falta un logo, el tablero muestra un recuadro con las iniciales.
+
+YA INCLUIDOS (recortados de tu imagen)
+  intcomex-peru.png                         INTCOMEX PERU S.A.C
+  h-e-intermundo.png                        H & E INTERMUNDO S.R.L.
+  soletanche-bachy-peru-sbp.png             SOLETANCHE BACHY PERU S.A.C. - SBP S.A.C.
+  cadena-de-comercio-peru.png               CADENA DE COMERCIO PERU S.A.C.   (logo OXXO)
+  ruag.png                                  RUAG S.R.LTDA
+  organizaciones-sermat.png                 ORGANIZACIONES SERMAT S.A.C.
+  corporacion-de-servicios-medico-laser.png CORPORACION DE SERVICIOS MEDICO LASER S.A.C.   (logo Lumeniz)
+  jas-forwarding-peru.png                   JAS FORWARDING PERU S.A.C.
+  ctk-logistics.png                         CTK LOGISTICS S.A.C
+  ambacar.png                               AMBACAR S.A.C.
+  empresa-de-transportes-armadillo.png      EMPRESA DE TRANSPORTES ARMADILLO S.A.C
+  scan-global-logistics-peru.png            SCAN GLOBAL LOGISTICS PERU S.A.C.
+  ix-comercio-peru.png                      IX COMERCIO PERU S.A.C.          (logo iShop)
+  samsung-sds-global-scl-peru.png           SAMSUNG SDS GLOBAL SCL PERU SAC
+
+EN TU IMAGEN PERO SIN CLIENTE EN EL EXCEL (guardados por si aparecen): saasa, icpna, incapower, aje
+
+CLIENTES DEL EXCEL QUE AUN NO TIENEN LOGO (se ven con iniciales)
+  diamante-del-pacifico, arquitectura-contratistas-generales, cafetalera-amazonica,
+  taller-de-confecciones-san-luis, 3i-solutions, woden-del-peru, maquinarias-rentables,
+  lk-contratistas, socorro-cargo-express, enlaces-logisticos, lbc-agentes-de-aduana, entre otros.
+
+Dos asignaciones que conviene confirmar: iShop = IX COMERCIO PERU, y Lumeniz = CORPORACION DE SERVICIOS MEDICO LASER.
