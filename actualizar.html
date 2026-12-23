@@ -63,7 +63,8 @@ function margen(wb){const ws=wb.Sheets['MARGEN RESGUARDOS'];if(!ws)throw Error('
  R.forEach(r=>r.forEach(v=>{if(typeof v=='string'&&nz(v).startsWith('SERVICIOS DE RESGUARDO')){const m=v.match(/20\d\d/);if(m)y=+m[0]}}));
  const hm=R.findIndex(r=>r.map(nz).includes('ENE')&&r.map(nz).includes('DIC'));if(hm<0)throw Error('no encontré los meses (ENE…DIC)');
  const cols=M3.map(m=>R[hm].map(nz).indexOf(m)),fr=R.slice(hm+1).find(r=>r.map(nz).includes('FACTURACION'));if(!fr)throw Error('no encontré la fila FACTURACIÓN');
- return{y:y||new Date().getFullYear(),fa:cols.map(c=>c>=0?(nu(fr[c])||0):0)}}
+ const cr=R.slice(hm+1).find(r=>r.map(nz).includes('COSTO'));if(!cr)throw Error('no encontré la fila COSTO');
+ const fila=r=>cols.map(c=>c>=0?(nu(r[c])||0):0);return{y:y||new Date().getFullYear(),fa:fila(fr),co:fila(cr)}}
 async function cifrar(obj,clave){const raw=new Uint8Array(await new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()),
  salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),km=await crypto.subtle.importKey('raw',new TextEncoder().encode(clave),'PBKDF2',false,['deriveKey']),
  k=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt']),
@@ -75,7 +76,7 @@ $('#go').onclick=async()=>{const L=$('#log');L.style.display='block';const say=t
   const T=(f,v)=>{try{return f()}catch(e){say('  (aviso: no se pudo leer una tabla opcional: '+e.message+')');return v}};
   say('Leyendo '+f2.name+'…');const R=resguardos(await leer(f2));R.info.forEach(say);if(!R.o.length)throw Error('No encontré pagos en las hojas ENE…DIC del archivo de recibos');const d=new Date(Date.now()-5*36e5),
   D={upd:`${p2(d.getUTCDate())}/${p2(d.getUTCMonth()+1)}/${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`,fact:F.out,hist:T(()=>historico(wb),[]),abon:T(()=>abonos(wb),[]),rc:T(()=>rcobrar(wb),{corte:`${p2(d.getUTCDate())}-${p2(d.getUTCMonth()+1)}-${String(d.getUTCFullYear()).slice(2)}`,abonos:0,cobrar:{a25:0,a26:F.cc?F.cc.por:0},vencido:{a25:0,a26:F.cc?(F.cc.ven||0):0}}),cc:F.cc,an:T(()=>analisis(wb),[]),mg:T(()=>margen(wb),null),res:R.o};
-  D.an.forEach(x=>say(`  Análisis 50+ días «${x.n}»: deuda ${x.t} · pagado ${x.p||0} · saldo ${x.s}`));if(D.mg){const nf=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),co=Array(12).fill(0);R.o.filter(x=>x.k=='PAGO').forEach(x=>co[x.s-1]+=x.i);say(`  Margen resguardos ${D.mg.y}: facturación S/ ${nf(D.mg.fa.reduce((a,b)=>a+b,0))} · costo S/ ${nf(co.reduce((a,b)=>a+b,0))}`)}say(`Total: ${D.fact.length} facturas, ${D.res.length} pagos/RXH, ${D.abon.length} abonos, corte ${D.rc.corte}`);say('Cifrando…');
+  D.an.forEach(x=>say(`  Análisis 50+ días «${x.n}»: deuda ${x.t} · pagado ${x.p||0} · saldo ${x.s}`));if(D.mg){const nf=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),co=Array(12).fill(0);D.mg.co.forEach((v,i)=>co[i]=v);say(`  Margen resguardos ${D.mg.y}: facturación S/ ${nf(D.mg.fa.reduce((a,b)=>a+b,0))} · costo S/ ${nf(co.reduce((a,b)=>a+b,0))}`)}say(`Total: ${D.fact.length} facturas, ${D.res.length} pagos/RXH, ${D.abon.length} abonos, corte ${D.rc.corte}`);say('Cifrando…');
   const b=new Blob([await cifrar(D,clave)]),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='data.enc';a.click();say('✔ Listo: se descargó data.enc. Ahora súbelo a GitHub (paso 4).')}
  catch(e){say('✖ Error: '+e.message+'\n(Copia este mensaje y envíalo para ajustarlo)')}}
 </script></body></html>

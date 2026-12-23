@@ -411,7 +411,8 @@ const pl=v=>isFinite(v)?`<span class="pl ${v>=.65?'ok':v>=.5?'md':'mal'}">${Math
 function MG(){const n0=v=>typeof v=='number'&&isFinite(v)?v:0,y=(D.mg&&D.mg.y)||D.maxA,dm=D.mg&&Array.isArray(D.mg.fa)?D.mg.fa:null,fa=Array.from({length:12},(_,i)=>dm?n0(dm[i]):0);
  if(!dm)D.fact.filter(x=>x.a==y&&x.t=='RESGUARDO'&&x.m>=1&&x.m<=12).forEach(x=>fa[x.m-1]+=n0(x.i));
  const ws=false,pm=+F.pm||0,co=Array(12).fill(0);
- D.res.filter(x=>x.k=='PAGO'&&(!ws||F.w.has(x.w))).forEach(x=>{const m=sm(x);if(m>=1&&m<=12)co[m-1]+=n0(x.i)});
+ const cm=D.mg&&Array.isArray(D.mg.co)?D.mg.co:null;
+ if(cm)co.forEach((_,i)=>co[i]=n0(cm[i]));else D.res.filter(x=>x.k=='PAGO'&&(!ws||F.w.has(x.w))).forEach(x=>{const m=sm(x);if(m>=1&&m<=12)co[m-1]+=n0(x.i)});
  const vm=pm>=1&&pm<=12?[pm-1]:[...Array(12).keys()],tf=sum(vm,i=>fa[i]),tc=sum(vm,i=>co[i]);
  return{y,fa,co,vm,tf,tc,mb:tf-tc,pc:tf>0?(tf-tc)/tf:NaN,ws,est:!dm,sin:!D.res.some(x=>x.k=='PAGO')}}
 function tendencia(m){if(m.sin)return '⚠ Este data.enc no trae los pagos a resguardos (costo). Abre la versión nueva de actualizar.html (dice «versión 2 Excel»), carga el KAME y el Excel de RECIBOS X HONORARIOS y sube el nuevo data.enc.';const ok=m.vm.filter(i=>m.fa[i]>0),pc=i=>(m.fa[i]-m.co[i])/m.fa[i];if(!ok.length)return 'Sin datos de facturación para el período seleccionado.';
