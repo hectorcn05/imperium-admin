@@ -505,14 +505,16 @@ setInterval(()=>{if(typeof D=='undefined'||!D||!D.fact)return;if(hecho!==D){hech
 /* Resguardos: botón que genera la imagen de saldo pendiente */
 (()=>{
 function lienzo(){const r=RM(),L=Object.keys(r.pt).map(w=>[w,r.pt[w]-(r.rt[w]||0)]).filter(x=>x[1]>0.005).sort((a,b)=>b[1]-a[1]);
- const W=620,fila=16.6,H=Math.max(190,Math.round(52+L.length*fila+20)),c=document.createElement('canvas'),g=c.getContext('2d'),F_='px "Segoe UI",Arial,sans-serif';
+ const fila=Math.max(16.6,Math.min(33,500/(L.length||1))),H=Math.max(230,Math.round(52+L.length*fila+20)),max=L.length?L[0][1]:1,y=H-165,
+ /* si alguna barra llega hasta el recuadro, el recuadro se corre a la derecha */
+ x=Math.max(354,...L.map(([,v],i)=>52+i*fila+8>y?288+v/max*214:0)),W=Math.max(620,x+216),c=document.createElement('canvas'),g=c.getContext('2d'),F_='px "Segoe UI",Arial,sans-serif';
  c.width=W*2;c.height=H*2;g.scale(2,2);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textBaseline='middle';
  g.fillStyle='#222';g.font='600 15'+F_;g.fillText('Saldo pendiente por resguardo',12,22);
- const max=L.length?L[0][1]:1;
- L.forEach(([n,v],i)=>{const y=52+i*fila;g.font='11.5'+F_;g.fillStyle='#555';g.textAlign='right';g.fillText(n,263,y,250);g.fillStyle='#C8102E';g.fillRect(276,y-6,Math.max(2,v/max*214),12)});
- g.textAlign='left';const x=354,y=H-108;
- g.save();g.shadowColor='rgba(0,0,0,.22)';g.shadowBlur=14;g.fillStyle='#fff';g.beginPath();g.roundRect(x,y,246,88,9);g.fill();g.restore();
- g.fillStyle='#222';g.font='13'+F_;g.fillText('Saldo pendiente',x+12,y+22);g.fillStyle='#C8102E';g.font='600 27'+F_;g.fillText(mil(r.sal),x+12,y+57);
+ L.forEach(([n,v],i)=>{const yy=52+i*fila,a=Math.min(24,fila*.72);g.font='11.5'+F_;g.fillStyle='#555';g.textAlign='right';g.fillText(n,263,yy,250);g.fillStyle='#C8102E';g.fillRect(276,yy-a/2,Math.max(2,v/max*214),a)});
+ g.textAlign='left';
+ g.save();g.shadowColor='rgba(0,0,0,.22)';g.shadowBlur=14;g.fillStyle='#fff';g.beginPath();g.roundRect(x,y,204,150,9);g.fill();g.restore();
+ g.fillStyle='#222';g.font='13'+F_;g.fillText('Saldo pendiente',x+12,y+22);g.fillText('% Cumplimiento',x+12,y+94);
+ g.font='600 27'+F_;g.fillStyle='#C8102E';g.fillText(mil(r.sal),x+12,y+52);g.fillStyle='#4E8F3A';g.fillText(P2(r.cum),x+12,y+124);
  return c}
 function abrir(){const c=lienzo(),o=document.createElement('div');
  o.style.cssText='position:fixed;inset:0;z-index:40;background:#000b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px';
