@@ -482,4 +482,53 @@ function iniciar(){{const mo={};D.fact.forEach(x=>{if(x.t&&x.t!='SIN CLASIFICAR'
  P.oninput=e=>{if(e.target.id=='q'){q=e.target.value;buscar()}};
  document.onkeydown=e=>{if(e.target.matches('input,select'))return;const o=['PORTADA',...PG],i=o.indexOf(pagina);if(e.key=='ArrowRight'&&i<PG.length)ir(o[i+1]);if(e.key=='ArrowLeft'&&i>0)ir(o[i-1]);if(e.key=='f')document.documentElement.requestFullscreen()};
  tooltips();addEventListener('resize',ajustar);ajustar();ir('PORTADA')}
-</script></body></html>
+</script><script>
+/* Portada: el logo de IMPERIUM y los de los clientes salen por turnos */
+(()=>{const SEG=2800;let lista=[],i=0,hecho=null;
+/* dibuja cada logo sobre un cuadrado blanco, para que el círculo no le corte las esquinas */
+const enCirculo=im=>{const N=660,v=document.createElement('canvas'),g=v.getContext('2d'),w=im.naturalWidth||300,h=im.naturalHeight||150,k=N*.72/Math.hypot(w,h);v.width=v.height=N;g.fillStyle='#fff';g.fillRect(0,0,N,N);g.drawImage(im,(N-w*k)/2,(N-h*k)/2,w*k,h*k);return v.toDataURL()};
+const probar=(c,e=0)=>new Promise(ok=>{if(e>=LGX.length)return ok(null);const s='logos/'+slug(c)+'.'+LGX[e],im=new Image();im.onload=()=>ok({c,s:enCirculo(im)});im.onerror=()=>probar(c,e+1).then(ok);im.src=s});
+async function cargar(){const t={};D.fact.forEach(x=>{if(x.e!='ANULADA')t[x.c]=(t[x.c]||0)+x.i});
+ const r=await Promise.all(Object.keys(t).sort((a,b)=>t[b]-t[a]).map(c=>probar(c)));lista=[{c:'',s:IMG.agua},...r.filter(Boolean)]}
+setInterval(()=>{if(typeof D=='undefined'||!D||!D.fact)return;if(hecho!==D){hecho=D;cargar();return}
+ const p=document.querySelector('#page.cover');if(!p||lista.length<2||document.hidden)return;
+ const im=p.querySelector(':scope>img.logo, .mcard-r img');if(!im)return;
+ i=(i+1)%lista.length;const{c,s}=lista[i],movil=!!im.closest('.mcard-r');
+ const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches,d=quieto?0:350;
+ im.animate([{opacity:1},{opacity:0}],{duration:d,fill:'forwards'}).onfinish=()=>{
+  im.src=s;im.alt=c||'IMPERIUM SECURITY';
+  im.animate([{opacity:0},{opacity:1}],{duration:d,fill:'forwards'});
+  if(!movil){let e=p.querySelector('.cli');if(!e){e=document.createElement('div');e.className='a cli';e.style.cssText='left:835px;top:684px;width:400px;text-align:center;color:#fff;font:600 16px Segoe UI,Arial';p.appendChild(e)}e.textContent=c?'Nuestro cliente: '+c:''}}
+},SEG)})();
+</script>
+<script>
+/* Resguardos: botón que genera la imagen de saldo pendiente */
+(()=>{
+function lienzo(){const r=RM(),L=Object.keys(r.pt).map(w=>[w,r.pt[w]-(r.rt[w]||0)]).filter(x=>x[1]>0.005).sort((a,b)=>b[1]-a[1]);
+ const W=620,fila=16.6,H=Math.max(190,Math.round(52+L.length*fila+20)),c=document.createElement('canvas'),g=c.getContext('2d'),F_='px "Segoe UI",Arial,sans-serif';
+ c.width=W*2;c.height=H*2;g.scale(2,2);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textBaseline='middle';
+ g.fillStyle='#222';g.font='600 15'+F_;g.fillText('Saldo pendiente por resguardo',12,22);
+ const max=L.length?L[0][1]:1;
+ L.forEach(([n,v],i)=>{const y=52+i*fila;g.font='11.5'+F_;g.fillStyle='#555';g.textAlign='right';g.fillText(n,263,y,250);g.fillStyle='#C8102E';g.fillRect(276,y-6,Math.max(2,v/max*214),12)});
+ g.textAlign='left';const x=354,y=H-108;
+ g.save();g.shadowColor='rgba(0,0,0,.22)';g.shadowBlur=14;g.fillStyle='#fff';g.beginPath();g.roundRect(x,y,246,88,9);g.fill();g.restore();
+ g.fillStyle='#222';g.font='13'+F_;g.fillText('Saldo pendiente',x+12,y+22);g.fillStyle='#C8102E';g.font='600 27'+F_;g.fillText(mil(r.sal),x+12,y+57);
+ return c}
+function abrir(){const c=lienzo(),o=document.createElement('div');
+ o.style.cssText='position:fixed;inset:0;z-index:40;background:#000b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px';
+ const img=new Image();img.src=c.toDataURL('image/png');img.alt='Saldo pendiente por resguardo';img.style.cssText='max-width:100%;min-height:0;max-height:calc(100% - 60px);border-radius:8px';
+ const barra=document.createElement('div');barra.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center';
+ const boton=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='padding:10px 16px;border:0;border-radius:6px;background:#C8102E;color:#fff;font-weight:700;cursor:pointer';b.onclick=()=>fn(b);barra.appendChild(b)};
+ boton('Copiar imagen',b=>{try{c.toBlob(bl=>navigator.clipboard.write([new ClipboardItem({'image/png':bl})]).then(()=>b.textContent='Imagen copiada',()=>b.textContent='No se pudo copiar, usa Descargar'))}catch(e){b.textContent='No se pudo copiar, usa Descargar'}});
+ boton('Descargar',()=>{const a=document.createElement('a'),d=new Date();a.href=img.src;a.download=`saldo_resguardos_${d.getDate()}-${d.getMonth()+1}-${d.getFullYear()}.png`;a.click()});
+ boton('Cerrar',()=>o.remove());
+ o.onclick=e=>{if(e.target===o)o.remove()};o.append(img,barra);document.body.appendChild(o)}
+const poner=()=>{if(typeof pagina=='undefined'||pagina!='RESGUARDOS'||document.querySelector('#vimg'))return;
+ const h=[...document.querySelectorAll('#page h3')].find(x=>x.textContent.trim()=='Saldo pendiente por resguardo');if(!h)return;
+ const b=document.createElement('button');b.id='vimg';b.textContent='Ver imagen';
+ b.style.cssText='float:right;margin-top:-2px;padding:4px 12px;border:0;border-radius:5px;background:#C8102E;color:#fff;font:600 12px Segoe UI,Arial;cursor:pointer';
+ b.onclick=e=>{e.stopPropagation();abrir()};h.appendChild(b)};
+new MutationObserver(poner).observe(document.querySelector('#page'),{childList:true,subtree:true});
+})();
+</script>
+</body></html>
