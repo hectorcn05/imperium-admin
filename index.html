@@ -213,6 +213,9 @@ body.mv #page:not(.cover)>.a:not(.bar):not(.tema):not(.upd):not(.panel):not(.kpi
 .fc .nm2{font-weight:700;font-size:12px;text-align:center;margin-top:2px}
 .fc .bd{align-self:center;text-align:center;font-size:9.5px;font-weight:700;padding:2px 9px;border-radius:9px;background:#DCFCE7;color:#166534}.fc .bd.w{background:#FEF3C7;color:#92400E}
 .fc .ln{display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid #eee;padding:2px 0}.fc .ln b{text-align:right}.fc .ln span{color:#666}
+
+.mcard-r img{animation:flota3 6s ease-in-out infinite}@keyframes flota3{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.cover img.logo,.mcard-r img{animation:none!important}}
 </style></head><body>
 <div id="lock"><form id="f"><img src="logo.png" alt=""><h3 style="margin-top:10px">IMPERIUM · Administración</h3>
 <input id="pw" type="password" placeholder="Clave de acceso" autofocus><label style="font-size:12px"><input id="rec" type="checkbox" style="width:auto;margin:0 5px 0 0" checked>Recordar en este equipo</label>
@@ -320,7 +323,7 @@ function portada(){const nav=['RESUMEN','VENTAS','CARTERA','MARGEN','RESGUARDOS'
  <div class="a st" style="left:136px;top:528px"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11.5" fill="none" stroke="#22a65a" stroke-width="1.8"/><path class="chk" d="M7.5 13.5l4 4 7-8" fill="none" stroke="#22a65a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><div>Estado de actualización:<b>Actualizado al ${D.upd}</b></div></div>
  <button class="a cvb" data-p="RESUMEN" style="left:600px;top:507px">INICIAR<br>PRESENTACIÓN <span>→</span></button>
  <img class="a" src="${IMG.cert2}" style="${at(191,628,162,78)}" alt="">
- <img class="a logo" src="${IMG.agua}" style="left:870px;top:332px;width:330px;height:330px;animation:flota2 4.5s ease-in-out infinite" alt="IMPERIUM SECURITY">`}
+ <img class="a logo" src="${IMG.agua}" style="left:870px;top:332px;width:330px;height:330px;animation:flota2 6s ease-in-out infinite" alt="IMPERIUM SECURITY">`}
 function dibujar(){const P0=nueva?null:capturar();Chart.defaults.color=oscuro?'#d6d8de':'#666';Chart.defaults.borderColor=oscuro?'#3a3d48':'rgba(0,0,0,.1)';document.body.style.background=oscuro?'#0b0c10':'#e6e6e6';const nv=nueva;nueva=false;const top=$('#ws')?.scrollTop;charts.forEach(c=>c.destroy());charts=[];const el=$('#page');
  if(pagina=='PORTADA'){el.className='cover'+(nv?' nueva':'');el.innerHTML=(document.body.classList.contains('mv')?portadaMovil():portada());[...el.children].forEach((c,i)=>c.style.setProperty('--i',i));return}
  el.className=pagina+(oscuro?' dark':'')+(nv?' nueva':'');const g={},h=({RESUMEN,VENTAS,CARTERA,RESGUARDOS,BUSCADOR,MARGEN})[pagina](g);
@@ -484,24 +487,6 @@ function iniciar(){{const mo={};D.fact.forEach(x=>{if(x.t&&x.t!='SIN CLASIFICAR'
  P.oninput=e=>{if(e.target.id=='q'){q=e.target.value;buscar()}};
  document.onkeydown=e=>{if(e.target.matches('input,select'))return;const o=['PORTADA',...PG],i=o.indexOf(pagina);if(e.key=='ArrowRight'&&i<PG.length)ir(o[i+1]);if(e.key=='ArrowLeft'&&i>0)ir(o[i-1]);if(e.key=='f')document.documentElement.requestFullscreen()};
  tooltips();addEventListener('resize',ajustar);ajustar();ir('PORTADA')}
-</script><script>
-/* Portada: el logo de IMPERIUM y los de los clientes salen por turnos */
-(()=>{const SEG=2800;let lista=[],i=0,hecho=null;
-/* dibuja cada logo sobre un cuadrado blanco, para que el círculo no le corte las esquinas */
-const enCirculo=im=>{const N=660,v=document.createElement('canvas'),g=v.getContext('2d'),w=im.naturalWidth||300,h=im.naturalHeight||150,k=N*.72/Math.hypot(w,h);v.width=v.height=N;g.fillStyle='#fff';g.fillRect(0,0,N,N);g.drawImage(im,(N-w*k)/2,(N-h*k)/2,w*k,h*k);return v.toDataURL()};
-const probar=(c,e=0)=>new Promise(ok=>{if(e>=LGX.length)return ok(null);const s='logos/'+slug(c)+'.'+LGX[e],im=new Image();im.onload=()=>ok({c,s:enCirculo(im)});im.onerror=()=>probar(c,e+1).then(ok);im.src=s});
-async function cargar(){const t={};D.fact.forEach(x=>{if(x.e!='ANULADA')t[x.c]=(t[x.c]||0)+x.i});
- const r=await Promise.all(Object.keys(t).sort((a,b)=>t[b]-t[a]).map(c=>probar(c)));lista=[{c:'',s:IMG.agua},...r.filter(Boolean)]}
-setInterval(()=>{if(typeof D=='undefined'||!D||!D.fact)return;if(hecho!==D){hecho=D;cargar();return}
- const p=document.querySelector('#page.cover');if(!p||lista.length<2||document.hidden)return;
- const im=p.querySelector(':scope>img.logo, .mcard-r img');if(!im)return;
- i=(i+1)%lista.length;const{c,s}=lista[i],movil=!!im.closest('.mcard-r');
- const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches,d=quieto?0:350;
- im.animate([{opacity:1},{opacity:0}],{duration:d,fill:'forwards'}).onfinish=()=>{
-  im.src=s;im.alt=c||'IMPERIUM SECURITY';
-  im.animate([{opacity:0},{opacity:1}],{duration:d,fill:'forwards'});
-  if(!movil){let e=p.querySelector('.cli');if(!e){e=document.createElement('div');e.className='a cli';e.style.cssText='left:835px;top:684px;width:400px;text-align:center;color:#fff;font:600 16px Segoe UI,Arial';p.appendChild(e)}e.textContent=c?'Nuestro cliente: '+c:''}}
-},SEG)})();
 </script>
 <script>
 /* Resguardos: botón que genera la imagen de saldo pendiente */
