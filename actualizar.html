@@ -8,8 +8,9 @@ input[type=password],input[type=file]{width:100%;padding:8px;margin:4px 0}button
 <div class="c"><h3>1. Clave de acceso</h3>La clave que usará tu jefa (si la cambias, avísale).<input id="k" type="password" placeholder="Clave"></div>
 <div class="c"><h3>2. Excel CONTROL DE FACTURAS KAME</h3>Unidad Y: → el archivo más reciente (v2).<input id="f1" type="file" accept=".xlsx"></div>
 <div class="c"><h3>3. Excel RECIBOS X HONORARIOS RESGUARDOS</h3>Archivo «RECIBOS X HONARIOS RESGUARDOS - 2026.xlsx» (trae las hojas ENE … DIC con los pagos y los recibos emitidos).<input id="f2" type="file" accept=".xlsx"></div>
-<div class="c"><button id="go">Generar data.enc</button><div id="log"></div></div>
-<div class="c"><h3>4. Subir a GitHub</h3>Entra a tu repositorio → <b>Add file → Upload files</b> → arrastra <b>data.enc</b> (reemplaza al anterior) → <b>Commit changes</b>. En 1–2 minutos el enlace queda actualizado.</div>
+<div class="c"><button id="go">ACTUALIZAR</button> <button id="otro" type="button" style="background:#777">Cambiar archivos</button><div id="log"></div></div>
+<div class="c"><h3>Publicación en GitHub (solo la primera vez)</h3>Usuario, repositorio y token. Quedan guardados en este navegador.
+<input id="du" type="text" style="width:100%;padding:8px;margin:4px 0" placeholder="Usuario de GitHub"><input id="re" type="text" style="width:100%;padding:8px;margin:4px 0" placeholder="Nombre del repositorio"><input id="tk" type="password" placeholder="Token"></div>
 <script src="xlsx.full.min.js"></script><script>
 const $=s=>document.querySelector(s),U=v=>v==null?'':String(v).replace(/\s+/g,' ').trim().toUpperCase(),
 nu=v=>typeof v=='number'?v:(v!=null&&v!==''&&!isNaN(+v)?+v:null),p2=n=>String(n).padStart(2,'0'),
@@ -69,14 +70,32 @@ async function cifrar(obj,clave){const raw=new Uint8Array(await new Response(new
  salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),km=await crypto.subtle.importKey('raw',new TextEncoder().encode(clave),'PBKDF2',false,['deriveKey']),
  k=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt']),
  c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,raw)),out=new Uint8Array(28+c.length);out.set(salt);out.set(iv,16);out.set(c,28);return out}
+// Archivos, datos de acceso y subida
+const guardado=(m,f)=>new Promise((ok,no)=>{const o=indexedDB.open('imp-act',1);o.onupgradeneeded=()=>o.result.createObjectStore('h');o.onerror=()=>no(o.error);
+ o.onsuccess=()=>{const t=o.result.transaction('h',m),r=f(t.objectStore('h'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)}});
+async function archivo(id){const manual=$('#'+id).files[0];if(manual||!window.showOpenFilePicker)return manual;
+ let h=await guardado('readonly',s=>s.get(id));
+ if(!h){alert(id=='f1'?'Elige el Excel de KAME':'Elige el Excel de RECIBOS X HONORARIOS');[h]=await showOpenFilePicker();await guardado('readwrite',s=>s.put(h,id))}
+ if(await h.queryPermission()!='granted'&&await h.requestPermission()!='granted')throw Error('Falta permiso para leer el archivo. Presiona ACTUALIZAR otra vez.');
+ return h.getFile()}
+const CAMPOS=['k','du','re','tk'];
+CAMPOS.forEach(c=>{try{$('#'+c).value=localStorage.getItem('act-'+c)||''}catch(e){}});
+$('#otro').onclick=async()=>{await guardado('readwrite',s=>s.clear());$('#f1').value='';$('#f2').value='';alert('Listo. Presiona ACTUALIZAR para elegirlos de nuevo.')};
+async function subir(blob){const url=`https://api.github.com/repos/${$('#du').value.trim()}/${$('#re').value.trim()}/contents/data.enc`,
+ H={Authorization:'Bearer '+$('#tk').value.trim(),Accept:'application/vnd.github+json'};
+ const g=await fetch(url,{headers:H,cache:'no-store'});if(!g.ok&&g.status!=404)throw Error('GitHub respondió '+g.status+'. Revisa usuario, repositorio y token.');
+ const sha=g.ok?(await g.json()).sha:undefined,u=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));
+ const p=await fetch(url,{method:'PUT',headers:H,body:JSON.stringify({message:'Actualización de datos',content:btoa(s),sha})});
+ if(!p.ok)throw Error('No se pudo subir (GitHub '+p.status+').');
+ CAMPOS.forEach(c=>{try{localStorage.setItem('act-'+c,$('#'+c).value)}catch(e){}})}
 $('#go').onclick=async()=>{const L=$('#log');L.style.display='block';const say=t=>L.textContent+=t+'\n';L.textContent='';
- try{const clave=$('#k').value,f1=$('#f1').files[0],f2=$('#f2').files[0];if(clave.length<8)return say('⚠ Escribe una clave de al menos 8 caracteres.');if(!f1)return say('⚠ Falta el Excel de KAME.');if(!f2)return say('⚠ Falta el Excel de RECIBOS X HONORARIOS RESGUARDOS.');
+ try{const clave=$('#k').value;const f1=await archivo('f1'),f2=await archivo('f2');if(clave.length<8)return say('⚠ Escribe una clave de al menos 8 caracteres.');if(!f1)return say('⚠ Falta el Excel de KAME.');if(!f2)return say('⚠ Falta el Excel de RECIBOS X HONORARIOS RESGUARDOS.');
   say('Leyendo '+f1.name+'…');const wb=await leer(f1),F=facturas(wb);F.info.forEach(say);if(!F.out.length)throw Error('No encontré facturas');
   {const nf=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});[...new Set(F.out.map(x=>x.a))].sort().forEach(y=>{const q=F.out.filter(x=>x.a==y&&x.e!='ANULADA'),s=g=>q.filter(g).reduce((t,x)=>t+x.i,0);say(`  ${y}: facturado S/ ${nf(s(()=>1))} · pendiente S/ ${nf(s(x=>x.e=='PENDIENTE'))}`)});if(F.cc)say(`  Tabla CUENTAS POR COBRAR (hoja ${F.cc.y}): por cobrar S/ ${nf(F.cc.por)} · vencido S/ ${nf(F.cc.ven||0)}`)}
   const T=(f,v)=>{try{return f()}catch(e){say('  (aviso: no se pudo leer una tabla opcional: '+e.message+')');return v}};
   say('Leyendo '+f2.name+'…');const R=resguardos(await leer(f2));R.info.forEach(say);if(!R.o.length)throw Error('No encontré pagos en las hojas ENE…DIC del archivo de recibos');const d=new Date(Date.now()-5*36e5),
   D={upd:`${p2(d.getUTCDate())}/${p2(d.getUTCMonth()+1)}/${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`,fact:F.out,hist:T(()=>historico(wb),[]),abon:T(()=>abonos(wb),[]),rc:T(()=>rcobrar(wb),{corte:`${p2(d.getUTCDate())}-${p2(d.getUTCMonth()+1)}-${String(d.getUTCFullYear()).slice(2)}`,abonos:0,cobrar:{a25:0,a26:F.cc?F.cc.por:0},vencido:{a25:0,a26:F.cc?(F.cc.ven||0):0}}),cc:F.cc,an:T(()=>analisis(wb),[]),mg:T(()=>margen(wb),null),res:R.o};
   D.an.forEach(x=>say(`  Análisis 50+ días «${x.n}»: deuda ${x.t} · pagado ${x.p||0} · saldo ${x.s}`));if(D.mg){const nf=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),co=Array(12).fill(0);D.mg.co.forEach((v,i)=>co[i]=v);say(`  Margen resguardos ${D.mg.y}: facturación S/ ${nf(D.mg.fa.reduce((a,b)=>a+b,0))} · costo S/ ${nf(co.reduce((a,b)=>a+b,0))}`)}say(`Total: ${D.fact.length} facturas, ${D.res.length} pagos/RXH, ${D.abon.length} abonos, corte ${D.rc.corte}`);say('Cifrando…');
-  const b=new Blob([await cifrar(D,clave)]),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='data.enc';a.click();say('✔ Listo: se descargó data.enc. Ahora súbelo a GitHub (paso 4).')}
+  const b=new Blob([await cifrar(D,clave)]),x=null;if(L.textContent.includes('(aviso:'))throw Error('No se publicó porque una tabla no se pudo leer');say('Subiendo a GitHub…');await subir(b);say('✔ Publicado. En 1 o 2 minutos recarga el dashboard.')}
  catch(e){say('✖ Error: '+e.message+'\n(Copia este mensaje y envíalo para ajustarlo)')}}
 </script></body></html>
