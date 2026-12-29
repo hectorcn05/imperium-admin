@@ -249,8 +249,9 @@ function ytd(a,y,lim){return sum(D.fact.filter(x=>x.a==y&&x.f&&x.f<=lim&&(!F.c||
 /* período = mes de la hoja del Excel (x.s), no el de la fecha de pago: el 1/04 de la hoja MAR es marzo */
 const per=x=>{const m=+sm(x),fm=+x.f.slice(5,7),y=+x.f.slice(0,4)+(m==12&&fm==1?-1:m==1&&fm==12?1:0);return y+'-'+String(m).padStart(2,'0')};
 const rF=()=>D.res.filter(x=>(!F.w.size||F.w.has(x.w))&&(!F.p||per(x)==F.p));
-function RM(){const a=rF(),all=a,pg=sum(a.filter(x=>x.k=='PAGO')),rx=sum(all.filter(x=>x.k=='RXH')),sal=sum(all.filter(x=>x.k=='PAGO'))-rx,
- pt=grp(all.filter(x=>x.k=='PAGO'),x=>x.w),rt=grp(all.filter(x=>x.k=='RXH'),x=>x.w);return{pg,rx,sal,cum:rx/(rx+sal),n:Object.keys(pt).filter(w=>pt[w]-(rt[w]||0)>.005).length,pt,rt}}
+function RM(){const a=rF(),all=a,pg=sum(a.filter(x=>x.k=='PAGO')),rx=sum(all.filter(x=>x.k=='RXH')),
+ pt=grp(all.filter(x=>x.k=='PAGO'),x=>x.w),rt=grp(all.filter(x=>x.k=='RXH'),x=>x.w),
+ sal=sum(Object.keys(pt),w=>Math.max(0,pt[w]-(rt[w]||0)));return{pg,rx,sal,cum:(pg-sal)/pg,n:Object.keys(pt).filter(w=>pt[w]-(rt[w]||0)>.005).length,pt,rt}}
 const PG=['RESUMEN','VENTAS','CARTERA','MARGEN','RESGUARDOS','BUSCADOR'],TIT={RESUMEN:'RESUMEN',VENTAS:'VENTAS',CARTERA:'CARTERA',RESGUARDOS:'PAGOS A RESGUARDOS',BUSCADOR:'BUSCADOR DE PAGOS',MARGEN:'MARGEN DE RESGUARDOS'};
 const mil=n=>'S/ '+(n/1000).toFixed(2)+' mil',S2=n=>'S/ '+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),N=n=>n?S2(n).slice(3):'',P2=n=>isFinite(n)?(n*100).toFixed(2)+'%':'',fch=d=>`${+d.slice(8)}/${d.slice(5,7)}/${d.slice(2,4)}`;
 let q='';
@@ -281,7 +282,7 @@ function capturar(){const m=new Map();$('#page').querySelectorAll('[data-f]').fo
 function mover(m){const s=$('#page').getBoundingClientRect().width/1344;$('#page').querySelectorAll('[data-f]').forEach(e=>{const o=m.get(clave(e));if(o==null){e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:350});return}const dy=(o-e.getBoundingClientRect().top)/s;if(Math.abs(dy)>1)e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:450,easing:'cubic-bezier(.2,.8,.2,1)'})})}
 function ficha(f){const i=f.indexOf('|'),k=f.slice(0,i),v=f.slice(i+1),Z=D.fact;let t,L;
  if(k=='c'||k=='t'){const a=Z.filter(x=>k=='c'?x.c==v:x.t==v),m=M(a),pd=a.filter(x=>x.e=='PENDIENTE'&&x.d>0);t=v;L=[['Facturado',S2(m.fact)],['Cobrado',S2(m.cob)],['Pendiente',S2(m.pen)],['Vencido',S2(m.ven)],['Atraso prom.',pd.length?(sum(pd,x=>x.d)/pd.length).toFixed(1)+' días':'—'],['% del total',P2(m.fact/M(Z).fact)],['Facturas',a.length]]}
- else if(k=='w'){const a=D.res.filter(x=>x.w==v),pg=sum(a.filter(x=>x.k=='PAGO')),rx=sum(a.filter(x=>x.k=='RXH'));t=v;L=[['Total pagado',S2(pg)],['RXH emitidos',S2(rx)],['Saldo',S2(pg-rx)],['Pagos',a.filter(x=>x.k=='PAGO').length]]}
+ else if(k=='w'){const a=D.res.filter(x=>x.w==v),pg=sum(a.filter(x=>x.k=='PAGO')),rx=sum(a.filter(x=>x.k=='RXH'));t=v;L=[['Total pagado',S2(pg)],['RXH emitidos',S2(rx)],['Saldo',S2(Math.max(0,pg-rx))],['Pagos',a.filter(x=>x.k=='PAGO').length]]}
  else if(k=='p'){const a=D.res.filter(x=>per(x)==v&&x.k=='PAGO');t=MS[+v.slice(5,7)-1]+' '+v.slice(0,4);L=[['Total pagado',S2(sum(a))],['Trabajadores',new Set(a.map(x=>x.w)).size],['Pagos',a.length]]}
  else return '';return `<b class="tt">${t}</b>`+L.map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')+'<small>Todos los años</small>'}
 function tooltips(){const d=document.createElement('div');d.id='tip';document.body.appendChild(d);
@@ -409,7 +410,7 @@ function RESGUARDOS(g){const r=RM(),a=rF().filter(x=>x.k=='PAGO'),f=grp(a,x=>x.f
  return kR(r,5)+box(229,193,531,486,'Saldo pendiente por resguardo',cv('g1'))+box(773,193,557,224,'Evolución por fecha de pago',cv('g2'))+box(762,430,559,184,'Resguardo',tb(['Fecha de pago','Total pagado','Resguardos pagados','Promedio','% del total'],fs.map(d=>{const k=pp(d);return[fch(d),S2(f[d]),k,k?S2(f[d]/k):'',P2(f[d]/r.pg)]}),['Total',S2(r.pg),n,S2(r.pg/n),'100.00%'],i=>'p|'+per(a.find(x=>x.f==fs[i]))))+img('iconosR',782,617,352,72)+flecha('moto',1134,'BUSCADOR',196)}
 function BUSCADOR(g){const r=RM(),a=rF().filter(x=>x.k=='PAGO'),f=grp(a,x=>x.f),fs=Object.keys(f).sort(),pw=grp(a,x=>x.w),O=Object.keys(pw).sort((x,y)=>pw[x]-pw[y]);
  g.f=()=>{charts.push(new Chart($('#g1'),{type:'doughnut',data:{datasets:[{data:[r.cum||0,1-(r.cum||0)],backgroundColor:['#18a34a','#ccc']}]},options:{maintainAspectRatio:false,animation:{duration:1400},rotation:-90,circumference:180,cutout:'68%',events:[]}}));barrasFecha('g2',fs,f)};
- return kR(r,4)+box(229,195,293,247,'Cumplimiento',cv('g1')+`<div class="pct">${P2(r.cum)}</div>`)+box(533,195,785,247,'Detalle por trabajador',tb(['Trabajador','Total pagado','RXH emitidos','Saldo pendiente','% Cumplimiento'],O.map(w=>{const t=r.pt[w]||0,x=r.rt[w];return[w,S2(pw[w]),x?S2(x):'',S2(t-(x||0)),x?P2(x/t):'']}),['Total',S2(r.pg),S2(r.rx),S2(r.sal),P2(r.cum)],i=>'w|'+O[i]))+box(229,456,937,227,'Total pagado por fecha de pago',cv('g2'))+flecha('guardias',1178,'PORTADA',150)}
+ return kR(r,4)+box(229,195,293,247,'Cumplimiento',cv('g1')+`<div class="pct">${P2(r.cum)}</div>`)+box(533,195,785,247,'Detalle por trabajador',tb(['Trabajador','Total pagado','RXH emitidos','Saldo pendiente','% Cumplimiento'],O.map(w=>{const t=r.pt[w]||0,x=r.rt[w];return[w,S2(pw[w]),x?S2(x):'',S2(Math.max(0,t-(x||0))),x&&t?P2(Math.min(1,x/t)):'']}),['Total',S2(r.pg),S2(r.rx),S2(r.sal),P2(r.cum)],i=>'w|'+O[i]))+box(229,456,937,227,'Total pagado por fecha de pago',cv('g2'))+flecha('guardias',1178,'PORTADA',150)}
 
 const sm=x=>x.s||+String(x.f).slice(5,7),MN=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const pl=v=>isFinite(v)?`<span class="pl ${v>=.65?'ok':v>=.5?'md':'mal'}">${Math.round(v*100)}%</span>`:'—';
